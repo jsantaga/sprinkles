@@ -630,8 +630,42 @@ export default function App() {
   };
   const setRole = (id, role) => setRoster((prev) => prev.map((e) => (e.id === id ? { ...e, role } : e)));
   
+  useEffect(() => {
+    let active = true;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (active) {
+        setSession(session);
+        setAuthLoading(false);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, nextSession) => {
+        if (active) {
+          setSession(nextSession);
+          setAuthLoading(false);
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
 
   useEffect(() => {
+    if (!session) {
+      setRoster([]);
+      setLedger([]);
+      setRedemptions([]);
+      setAuthId(null);
+      //setEmployeeLoading(false);
+      return;
+    }
+
     // Map database column names to the names this existing UI expects.
     const toEmployee = (row) => ({
       id: row.id,
@@ -671,15 +705,44 @@ export default function App() {
       setLedger(seedLedger(employeeArray));
       setRedemptions(seedRedemptions(employeeArray));
       //setLoadingEmployees(false);
+
+      // user_id is the durable auth.users link. Email matching is only a
+      // bridge until existing employee records have assigned user_id values.
+      const signedInEmployee = employeeArray.find((employee) =>
+        employee.userId === session.user.id ||
+        (!employee.userId && employee.email.toLowerCase() === (session.user.email ?? "").toLowerCase())
+      );
+      setAuthId(signedInEmployee?.id ?? null);
     }
 
     loadEmployees()
   }, []);
 
-  const login = (id) => { setAuthId(id); setView("employee"); };
-  const logout = () => { setAuthId(null); setView("employee"); };
+  const signInWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) setEmployeeLoadError(error.message);
+  };
 
-  if (!me) return <Login employees={employees} onLogin={login} />;
+  const logout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) setEmployeeLoadError(error.message);
+    setAuthId(null);
+    setView("employee");
+  };
+
+  if (authLoading) return <AuthScreen message="Checking your sign-in…" />;
+  if (!session) return <GoogleLogin onSignIn={signInWithGoogle} error={employeeLoadError} />;
+  if (employeeLoading) return <AuthScreen message="Loading your employee profile…" />;
+  if (employeeLoadError) return <AuthScreen message={`Could not load your employee profile: ${employeeLoadError}`} onSignOut={logout} />;
+  if (!me) return <AccessDenied email={session.user.email} onSignOut={logout} />;
+
+  //const login = (id) => { setAuthId(id); setView("employee"); };
+  //const logout = () => { setAuthId(null); setView("employee"); };
+
+  //if (!me) return <Login employees={employees} onLogin={login} />;
 
   const manages = CAN_MANAGE(me);
   const admins = CAN_ADMIN(me);
