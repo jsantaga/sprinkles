@@ -569,8 +569,8 @@ const seedRedemptions = (people) => {
 
 /* ============================================================ */
 /* Roles that can see the full team + economics and use the Manager tab. */
-const CAN_MANAGE = (e) => ["Administrator", "Store Director", "Store Manager"].includes(e.role);
-const CAN_ADMIN = (e) => ["Administrator", "Store Director"].includes(e.role); // admin console access
+//const CAN_MANAGE = (e) => ["Administrator", "Store Director", "Store Manager"].includes(e.role);
+//const CAN_ADMIN = (e) => ["Administrator", "Store Director"].includes(e.role); // admin console access
 
 let _seq = 1000;
 const nextId = (p) => `${p}${++_seq}`;
