@@ -19,7 +19,7 @@ const C = {
    balance = worked hours (this pay period) + 100 per year of service.
    Worked hours matched by name from the Scheduled-vs-Worked report;
    scheduled hours ignored per your instruction. ---- */
-const SEED = [
+/*const SEED = [
   {
     "id": "e0",
     "name": "Jonathan Santaga",
@@ -484,7 +484,7 @@ const SEED = [
     "balance": 20,
     "earns": true
   }
-];
+];*/
 
 const RULES = [
   { id: "hour", label: "Per hour worked", amt: 1, note: "Matched from worked-hours payroll export", tag: "AUTO" },
@@ -512,7 +512,7 @@ const daysUntilExpiry = () => Math.ceil((expiryDate() - new Date()) / 86400000);
 
 const ROLE_BUDGET = { Administrator: 200, "Store Director": 200, "Store Manager": 100, "Gelato Crew": 50 };
 const ROLE_BUDGET_LABEL = {
-  Administrator: "Partners award up to 200 / month (highest tier)",
+  "Administrator": "Partners award up to 200 / month (highest tier)",
   "Store Director": "Store director awards up to 200 / month",
   "Store Manager": "Store managers award up to 100 / month",
   "Gelato Crew": "Crew give 50 recognition sprinkles / month",
@@ -726,6 +726,30 @@ export default function App() {
     loadEmployees()
   }, [session]);
 
+  useEffect(() => {
+    if (!authId) {
+      setLedger([])
+      return
+    }
+
+    async function loadMyLedger() {
+      const { data, error } = await supabase
+        .from('ledger')
+        .select('id, employee_id, amount, reason, kind, created_by, created_at')
+        .eq('employee_id', authId)
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        console.error('Could not load ledger:', error.message)
+        return
+      }
+
+      setLedger(data ?? [])
+    }
+
+    loadMyLedger()
+  }, [authId]);
+
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -754,7 +778,7 @@ export default function App() {
   if (!manages && view !== "employee") safeView = "employee";
   if (view === "admin" && !admins) safeView = "employee";
 
-  const myFeed = ledger.filter((l) => l.who === me.id);
+  const myFeed = ledger.filter((l) => l.employee_id === me.id);
 
   return (
     <div style={S.app}>
