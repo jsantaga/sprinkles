@@ -616,6 +616,7 @@ export default function App() {
   const balanceOf = (id) => ledger.reduce((s, e) => (e.who === id ? s + e.amt : s), 0);
   const employees = roster.filter((e) => !e.inactive).map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const allPeople = roster.map((e) => ({ ...e, balance: balanceOf(e.id) }));
+  debugger;
   const me = employees.find((e) => e.id === authId);
 
   // ---- the single write path: post a ledger entry ----
