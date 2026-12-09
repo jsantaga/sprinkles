@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
+import { supabase } from './lib/supabaseClient'
 
 /* ============================================================
    SARA'S ARTISAN GELATO — "SPRINKLES" (PROTOTYPE v2)
@@ -628,6 +629,52 @@ export default function App() {
     setRoster((prev) => prev.map((e) => (e.id === id ? { ...e, inactive: val } : e)));
   };
   const setRole = (id, role) => setRoster((prev) => prev.map((e) => (e.id === id ? { ...e, role } : e)));
+  
+
+  useEffect(() => {
+    // Map database column names to the names this existing UI expects.
+    const toEmployee = (row) => ({
+      id: row.id,
+      email: row.email ?? "",
+      name: row.name ?? "Unnamed employee",
+      role: row.role ?? "Gelato Crew",
+      site: row.site ?? "Green Bay",
+      hire: row.hire_date ?? "",
+      dob: row.dob ?? "",
+      earns: row.earns ?? true,
+      salaried: row.salaried ?? false,
+      qbTimeId: row.qb_time_id ?? "",
+      inactive: row.inactive ?? false,
+      // These are currently stored only in the browser ledger, not employees.
+      worked: 0,
+      balance: 0,
+    });
+
+    async function loadEmployees() {
+      const { data, error } = await supabase
+        .from('employees')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        console.error(error.message)
+        setEmployeeLoadError(error.message);
+        setLoadingEmployees(false);
+        return
+      }
+
+      const employeeArray = (data ?? []).map(toEmployee);
+      setRoster(employeeArray);
+
+      // Keep the prototype's local ledger behavior, but seed it from the
+      // database roster rather than the hard-coded sample roster.
+      setLedger(seedLedger(employeeArray));
+      setRedemptions(seedRedemptions(employeeArray));
+      setLoadingEmployees(false);
+    }
+
+    loadEmployees()
+  }, []);
 
   const login = (id) => { setAuthId(id); setView("employee"); };
   const logout = () => { setAuthId(null); setView("employee"); };
