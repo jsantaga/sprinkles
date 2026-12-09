@@ -570,17 +570,21 @@ const seedRedemptions = (people) => {
 /* ============================================================ */
 /* Roles that can see the full team + economics and use the Manager tab. */
 const CAN_MANAGE = function(e){
-  if( e.role ){
-    return (["Administrator", "Store Director", "Store Manager"]).includes(e.role);
-  } else {
-    return false;
+  if(e){
+    if( e.role ){
+      return (["Administrator", "Store Director", "Store Manager"]).includes(e.role);
+    } else {
+      return false;
+    }
   }
 };
 const CAN_ADMIN = function(e){
-  if( e.role ){
-    return (["Administrator", "Store Director"]).includes(e.role);
-  } else {
-    return false;
+  if(e){
+    if( e.role ){
+      return (["Administrator", "Store Director"]).includes(e.role);
+    } else {
+      return false;
+    }
   }
 };
 //const CAN_MANAGE = (e) => ["Administrator", "Store Director", "Store Manager"].includes(e.role);
