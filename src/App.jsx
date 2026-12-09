@@ -737,7 +737,7 @@ export default function App() {
   //if (!session) return <GoogleLogin onSignIn={signInWithGoogle} error={employeeLoadError} />;
   //if (employeeLoading) return <AuthScreen message="Loading your employee profile…" />;
   //if (employeeLoadError) return <AuthScreen message={`Could not load your employee profile: ${employeeLoadError}`} onSignOut={logout} />;
-  if (!me) return <AccessDenied email={session.user.email} onSignOut={logout} />;
+  //if (!me) return <AccessDenied email={session.user.email} onSignOut={logout} />;
 
   //const login = (id) => { setAuthId(id); setView("employee"); };
   //const logout = () => { setAuthId(null); setView("employee"); };
