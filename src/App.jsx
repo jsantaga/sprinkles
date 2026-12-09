@@ -569,28 +569,8 @@ const seedRedemptions = (people) => {
 
 /* ============================================================ */
 /* Roles that can see the full team + economics and use the Manager tab. */
-const CAN_MANAGE = function(e){
-  if(e){
-    if( e.role ){
-      return (["Administrator", "Store Director", "Store Manager"]).includes(e.role);
-    } else {
-      return false;
-    }
-  }
-};
-const CAN_ADMIN = function(e){
-  if(e){
-    if( e.role ){
-      return (["Administrator", "Store Director"]).includes(e.role);
-    } else {
-      return false;
-    }
-  }
-};
-//const CAN_MANAGE = (e) => ["Administrator", "Store Director", "Store Manager"].includes(e.role);
-//const CAN_ADMIN = (e) => ["Administrator", "Store Director"].includes(e.role); // admin console access
-//const CAN_MANAGE = false;
-//const CAN_ADMIN = true;
+const CAN_MANAGE = (e) => ["Administrator", "Store Director", "Store Manager"].includes(e.role);
+const CAN_ADMIN = (e) => ["Administrator", "Store Director"].includes(e.role); // admin console access
 
 let _seq = 1000;
 const nextId = (p) => `${p}${++_seq}`;
@@ -616,7 +596,6 @@ export default function App() {
   const balanceOf = (id) => ledger.reduce((s, e) => (e.who === id ? s + e.amt : s), 0);
   const employees = roster.filter((e) => !e.inactive).map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const allPeople = roster.map((e) => ({ ...e, balance: balanceOf(e.id) }));
-  debugger;
   const me = employees.find((e) => e.id === authId);
 
   // ---- the single write path: post a ledger entry ----
@@ -655,6 +634,8 @@ export default function App() {
   };
   const setRole = (id, role) => setRoster((prev) => prev.map((e) => (e.id === id ? { ...e, role } : e)));
   
+
+  // Restore the browser's saved Supabase session and listen for Google sign-in/sign-out.
   useEffect(() => {
     let active = true;
 
@@ -680,20 +661,20 @@ export default function App() {
     };
   }, []);
 
-
   useEffect(() => {
     if (!session) {
       setRoster([]);
       setLedger([]);
       setRedemptions([]);
       setAuthId(null);
-      //setEmployeeLoading(false);
+      setEmployeeLoading(false);
       return;
     }
 
     // Map database column names to the names this existing UI expects.
     const toEmployee = (row) => ({
       id: row.id,
+      userId: row.user_id ?? null,
       email: row.email ?? "",
       name: row.name ?? "Unnamed employee",
       role: row.role ?? "Gelato Crew",
@@ -710,6 +691,8 @@ export default function App() {
     });
 
     async function loadEmployees() {
+      setEmployeeLoading(true);
+      setEmployeeLoadError(null);
       const { data, error } = await supabase
         .from('employees')
         .select('*')
@@ -717,8 +700,8 @@ export default function App() {
 
       if (error) {
         console.error(error.message)
-        //setEmployeeLoadError(error.message);
-        //setLoadingEmployees(false);
+        setEmployeeLoadError(error.message);
+        setEmployeeLoading(false);
         return
       }
 
@@ -729,7 +712,6 @@ export default function App() {
       // database roster rather than the hard-coded sample roster.
       setLedger(seedLedger(employeeArray));
       setRedemptions(seedRedemptions(employeeArray));
-      //setLoadingEmployees(false);
 
       // user_id is the durable auth.users link. Email matching is only a
       // bridge until existing employee records have assigned user_id values.
@@ -738,10 +720,11 @@ export default function App() {
         (!employee.userId && employee.email.toLowerCase() === (session.user.email ?? "").toLowerCase())
       );
       setAuthId(signedInEmployee?.id ?? null);
+      setEmployeeLoading(false);
     }
 
     loadEmployees()
-  }, []);
+  }, [session]);
 
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
@@ -758,16 +741,11 @@ export default function App() {
     setView("employee");
   };
 
-  //if (authLoading) return <AuthScreen message="Checking your sign-in…" />;
-  //if (!session) return <GoogleLogin onSignIn={signInWithGoogle} error={employeeLoadError} />;
-  //if (employeeLoading) return <AuthScreen message="Loading your employee profile…" />;
-  //if (employeeLoadError) return <AuthScreen message={`Could not load your employee profile: ${employeeLoadError}`} onSignOut={logout} />;
-  //if (!me) return <AccessDenied email={session.user.email} onSignOut={logout} />;
-
-  //const login = (id) => { setAuthId(id); setView("employee"); };
-  //const logout = () => { setAuthId(null); setView("employee"); };
-
-  //if (!me) return <Login employees={employees} onLogin={login} />;
+  if (authLoading) return <AuthScreen message="Checking your sign-in…" />;
+  if (!session) return <GoogleLogin onSignIn={signInWithGoogle} error={employeeLoadError} />;
+  if (employeeLoading) return <AuthScreen message="Loading your employee profile…" />;
+  if (employeeLoadError) return <AuthScreen message={`Could not load your employee profile: ${employeeLoadError}`} onSignOut={logout} />;
+  if (!me) return <AccessDenied email={session.user.email} onSignOut={logout} />;
 
   const manages = CAN_MANAGE(me);
   const admins = CAN_ADMIN(me);
@@ -795,11 +773,8 @@ export default function App() {
   );
 }
 
-/* ---------------- Login (profile gate; real auth lives server-side in production) ---------------- */
-function Login({ employees, onLogin }) {
-  const [pick, setPick] = useState("");
-  const order = { Administrator: 0, "Store Director": 1, "Store Manager": 2, "Gelato Crew": 3 };
-  const sorted = [...employees].sort((a, b) => (order[a.role] - order[b.role]) || a.name.localeCompare(b.name));
+/* ---------------- Google authentication ---------------- */
+function GoogleLogin({ onSignIn, error }) {
   return (
     <div style={S.app}>
       <style>{CSS}</style>
@@ -808,19 +783,44 @@ function Login({ employees, onLogin }) {
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}><Logo size={64} /></div>
           <div style={S.loginBrand}>Sprinkles</div>
           <div style={S.loginSub}>Sara's Artisan Gelato · rewards</div>
-          <label style={S.fieldLabel}>Sign in as</label>
-          <select value={pick} onChange={(e) => setPick(e.target.value)} style={S.select}>
-            <option value="">Choose your name…</option>
-            {sorted.map((e) => <option key={e.id} value={e.id}>{e.name} — {e.role}</option>)}
-          </select>
-          <button onClick={() => pick && onLogin(pick)} style={{ ...S.primaryBtn, opacity: pick ? 1 : 0.5, marginTop: 14, width: "100%" }} disabled={!pick}>
-            Sign in
+          <button onClick={onSignIn} style={{ ...S.primaryBtn, marginTop: 18, width: "100%" }}>
+            Sign in with Google
           </button>
+          {error && <div style={{ ...S.loginNote, color: "#9B2C2C" }}>{error}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AuthScreen({ message, onSignOut }) {
+  return (
+    <div style={S.app}>
+      <style>{CSS}</style>
+      <div style={S.loginWrap}>
+        <div style={S.loginCard}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}><Logo size={64} /></div>
+          <div style={S.loginBrand}>Sprinkles</div>
+          <div style={S.loginNote}>{message}</div>
+          {onSignOut && <button onClick={onSignOut} style={{ ...S.logoutBtn, marginTop: 14 }}>Sign out</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AccessDenied({ email, onSignOut }) {
+  return (
+    <div style={S.app}>
+      <style>{CSS}</style>
+      <div style={S.loginWrap}>
+        <div style={S.loginCard}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}><Logo size={64} /></div>
+          <div style={S.loginBrand}>Account not linked</div>
           <div style={S.loginNote}>
-            Demo sign-in. You'll only see your own balance and history; team-wide views are limited to partners, the
-            store director, and store managers. In production this is enforced by a real login (e.g. your Google Workspace
-            account) — no shared access to everyone's data.
+            {email} is signed in, but it is not yet linked to an employee record. Ask an administrator to assign this account.
           </div>
+          <button onClick={onSignOut} style={{ ...S.logoutBtn, marginTop: 14 }}>Sign out</button>
         </div>
       </div>
     </div>
