@@ -577,11 +577,15 @@ const nextId = (p) => `${p}${++_seq}`;
 
 export default function App() {
   const [authId, setAuthId] = useState(null);
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [employeeLoading, setEmployeeLoading] = useState(false);
+  const [employeeLoadError, setEmployeeLoadError] = useState(null);
   const [view, setView] = useState("employee");
-  const [roster, setRoster] = useState(SEED); // people only (no balance field used as truth)
+  const [roster, setRoster] = useState([]); // populated from Supabase after Google sign-in
   // Append-only ledger. Balance = sum of entries for a person. Never edit a balance directly.
-  const [ledger, setLedger] = useState(() => seedLedger(SEED));
-  const [redemptions, setRedemptions] = useState(() => seedRedemptions(SEED));
+  const [ledger, setLedger] = useState([]);
+  const [redemptions, setRedemptions] = useState([]);
   const [toast, setToast] = useState(null);
   const [burst, setBurst] = useState(0);
 
@@ -698,6 +702,7 @@ export default function App() {
       }
 
       const employeeArray = (data ?? []).map(toEmployee);
+      debugger;
       setRoster(employeeArray);
 
       // Keep the prototype's local ledger behavior, but seed it from the
