@@ -702,7 +702,6 @@ export default function App() {
       }
 
       const employeeArray = (data ?? []).map(toEmployee);
-      debugger;
       setRoster(employeeArray);
 
       // Keep the prototype's local ledger behavior, but seed it from the
