@@ -658,8 +658,8 @@ export default function App() {
 
       if (error) {
         console.error(error.message)
-        setEmployeeLoadError(error.message);
-        setLoadingEmployees(false);
+        //setEmployeeLoadError(error.message);
+        //setLoadingEmployees(false);
         return
       }
 
@@ -670,7 +670,7 @@ export default function App() {
       // database roster rather than the hard-coded sample roster.
       setLedger(seedLedger(employeeArray));
       setRedemptions(seedRedemptions(employeeArray));
-      setLoadingEmployees(false);
+      //setLoadingEmployees(false);
     }
 
     loadEmployees()
