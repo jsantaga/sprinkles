@@ -586,9 +586,9 @@ export default function App() {
   const [roster, setRoster] = useState([]); // populated from Supabase after Google sign-in
   // Append-only ledger. Balance = sum of entries for a person. Never edit a balance directly.
   const [ledger, setLedger] = useState([]);
-  const [prizesLoading, setPrizesLoading] = useState(false);
-  const [prizes, setPrizes] = useState([]);
   const [redemptions, setRedemptions] = useState([]);
+  const [prizes, setPrizes] = useState([]);
+  const [prizesLoading, setPrizesLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [burst, setBurst] = useState(0);
 
@@ -821,7 +821,7 @@ export default function App() {
       <style>{CSS}</style>
       <Header {...{ view: safeView, setView, me, manages, admins, onLogout: logout, pendingCount }} />
       <div style={S.shell}>
-        {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, post, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
+        {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
         {safeView === "manager" && manages && <ManagerView {...{ me, employees, post, fireToast, sprinkleBurst }} />}
         {safeView === "queue" && manages && <QueueView {...{ me, redemptions, fulfillRedemption, denyRedemption, fireToast }} />}
         {safeView === "admin" && admins && <AdminView {...{ me, allPeople, ledger, post, addPerson, setInactive, setRole, fireToast }} />}
@@ -929,7 +929,7 @@ function Logo({ size = 40 }) {
 }
 
 /* ---------------- Employee ---------------- */
-function EmployeeView({ me, employees, prizes, post, myFeed, requestRedemption, fireToast, sprinkleBurst }) {
+function EmployeeView({ me, employees, prizes, prizesLoading, post, myFeed, requestRedemption, fireToast, sprinkleBurst }) {
   const peers = employees.filter((e) => e.id !== me.id && EARNS(e)); // can't recognize self or non-earning partners
   const [target, setTarget] = useState(peers[0]?.id || "");
   const [note, setNote] = useState("");
