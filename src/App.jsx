@@ -672,6 +672,7 @@ export default function App() {
       setRedemptions([]);
       setAuthId(null);
       setEmployeeLoading(false);
+      setPrizesLoading(false);
       return;
     }
 
