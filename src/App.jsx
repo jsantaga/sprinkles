@@ -593,7 +593,7 @@ export default function App() {
   const sprinkleBurst = () => setBurst((b) => b + 1);
 
   // ---- derived balances from the ledger (source of truth) ----
-  const balanceOf = (id) => ledger.reduce((s, e) => (e.who === id ? s + e.amt : s), 0);
+  const balanceOf = (id) => ledger.reduce((s, e) => (e.employee_id === id ? s + e.amount : s), 0);
   const employees = roster.filter((e) => !e.inactive).map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const allPeople = roster.map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const me = employees.find((e) => e.id === authId);
@@ -710,7 +710,8 @@ export default function App() {
 
       // Keep the prototype's local ledger behavior, but seed it from the
       // database roster rather than the hard-coded sample roster.
-      setLedger(seedLedger(employeeArray));
+      //setLedger(seedLedger(employeeArray));
+      setLedger([]);
       setRedemptions(seedRedemptions(employeeArray));
 
       // user_id is the durable auth.users link. Email matching is only a
@@ -1287,8 +1288,8 @@ function LedgerPanel({ ledger, allPeople }) {
       {ledger.slice(0, 60).map((l) => (
         <div key={l.id} style={S.feedRow}>
           <div style={S.feedText}>
-            <b>{nameOf(l.who)}</b> — {l.reason}
-            <div style={{ fontSize: 11, color: C.sub }}>{fmt(l.ts)}{l.by ? ` · by ${l.by}` : " · system"} · {l.kind}</div>
+            <b>{nameOf(l.employee_id)}</b> — {l.reason}
+            <div style={{ fontSize: 11, color: C.sub }}>{fmt(l.created_at)}{l.created_by ? ` · by ${l.created_by}` : " · system"} · {l.kind}</div>
           </div>
           <div style={{ ...S.feedAmt, background: l.amt < 0 ? C.lilac : "#EAF7EE", color: l.amt < 0 ? C.navy : "#2f7d46" }}>{l.amt > 0 ? "+" : ""}{l.amt}</div>
         </div>
