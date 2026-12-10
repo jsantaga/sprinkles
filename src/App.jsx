@@ -577,6 +577,7 @@ let _seq = 1000;
 const nextId = (p) => `${p}${++_seq}`;
 
 export default function App() {
+  const authUserId = session?.user?.id ?? null;
   const [authId, setAuthId] = useState(null);
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -722,7 +723,7 @@ export default function App() {
       // user_id is the durable auth.users link. Email matching is only a
       // bridge until existing employee records have assigned user_id values.
       const signedInEmployee = employeeArray.find((employee) =>
-        employee.userId === session.user.id ||
+        employee.userId === authUserId ||
         (!employee.userId && employee.email.toLowerCase() === (session.user.email ?? "").toLowerCase())
       );
       setAuthId(signedInEmployee?.id ?? null);
@@ -730,7 +731,7 @@ export default function App() {
     }
 
     loadEmployees()
-  }, [session]);
+  }, [authUserId]);
 
   // Query to employee ledger details
   useEffect(() => {
