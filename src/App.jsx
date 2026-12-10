@@ -520,7 +520,7 @@ const ROLE_BUDGET_LABEL = {
 // Partners distribute sprinkles but never earn them.
 const EARNS = (e) => e.earns !== false;
 
-const PRIZES = [
+/*const PRIZES = [
   { id: "p2", name: "Sara's sticker", cost: 40, tier: "Sweet", emoji: "✨" },
   { id: "p1", name: "Free pint of gelato", cost: 130, tier: "Sweet", emoji: "🍨", note: "≈ $9 value" },
   { id: "p5", name: "$15 gift card", cost: 215, tier: "Treat", emoji: "💳" },
@@ -531,7 +531,10 @@ const PRIZES = [
   { id: "p8", name: "Sara's hoodie", cost: 700, tier: "Scoop", emoji: "👕" },
   { id: "p9", name: "Dinner for two", cost: 950, tier: "Sundae", emoji: "🍝" },
   { id: "p10", name: "Full PTO day", cost: 1150, tier: "Sundae", emoji: "☀️", approve: true },
-];
+];*/
+const [prizes, setPrizes] = useState([])
+const [prizesLoading, setPrizesLoading] = useState(false)
+
 const PEER_AMT = 15;
 
 const money = (s) => `$${(s * SPRINKLE_VALUE).toFixed(2)}`;
@@ -661,6 +664,7 @@ export default function App() {
     };
   }, []);
 
+  // Query employee data and ledger
   useEffect(() => {
     if (!session) {
       setRoster([]);
@@ -727,6 +731,7 @@ export default function App() {
     loadEmployees()
   }, [session]);
 
+  // Query to employee ledger details
   useEffect(() => {
     if (!authId) {
       setLedger([])
@@ -750,6 +755,35 @@ export default function App() {
 
     loadMyLedger()
   }, [authId]);
+
+  // Query prize details from database
+  useEffect(() => {
+  if (!session) {
+    setPrizes([])
+    return
+  }
+
+  async function loadPrizes() {
+    setPrizesLoading(true)
+
+    const { data, error } = await supabase
+      .from('prizes')
+      .select('id, name, cost, tier, emoji, note, needs_approval')
+      .eq('active', true)
+      .order('sort_order', { ascending: true })
+
+    if (error) {
+      console.error('Could not load prizes:', error.message)
+      setPrizesLoading(false)
+      return
+    }
+
+    setPrizes(data ?? [])
+    setPrizesLoading(false)
+  }
+
+  loadPrizes()
+}, [session])
 
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
@@ -786,7 +820,7 @@ export default function App() {
       <style>{CSS}</style>
       <Header {...{ view: safeView, setView, me, manages, admins, onLogout: logout, pendingCount }} />
       <div style={S.shell}>
-        {safeView === "employee" && <EmployeeView {...{ me, employees, post, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
+        {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, post, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
         {safeView === "manager" && manages && <ManagerView {...{ me, employees, post, fireToast, sprinkleBurst }} />}
         {safeView === "queue" && manages && <QueueView {...{ me, redemptions, fulfillRedemption, denyRedemption, fireToast }} />}
         {safeView === "admin" && admins && <AdminView {...{ me, allPeople, ledger, post, addPerson, setInactive, setRole, fireToast }} />}
@@ -894,7 +928,7 @@ function Logo({ size = 40 }) {
 }
 
 /* ---------------- Employee ---------------- */
-function EmployeeView({ me, employees, post, myFeed, requestRedemption, fireToast, sprinkleBurst }) {
+function EmployeeView({ me, employees, prizes, post, myFeed, requestRedemption, fireToast, sprinkleBurst }) {
   const peers = employees.filter((e) => e.id !== me.id && EARNS(e)); // can't recognize self or non-earning partners
   const [target, setTarget] = useState(peers[0]?.id || "");
   const [note, setNote] = useState("");
@@ -941,19 +975,25 @@ function EmployeeView({ me, employees, post, myFeed, requestRedemption, fireToas
 
             <div style={S.sectionLabel}>Redeem your sprinkles</div>
             <div style={S.prizeGrid}>
-              {PRIZES.map((p) => {
-                const can = me.balance >= p.cost;
-                return (
-                  <div key={p.id} style={{ ...S.prizeCard, opacity: can ? 1 : 0.62 }}>
-                    <div style={S.prizeEmoji}>{p.emoji}</div>
-                    <div style={S.prizeName}>{p.name}</div>
-                    <div style={S.prizeMeta}>{p.note || ""}{p.approve ? (p.note ? " · needs approval" : "needs approval") : ""}</div>
-                    <button onClick={() => redeem(p)} style={{ ...S.redeemBtn, ...(can ? {} : S.redeemBtnLocked) }}>
-                      <SprinkleIcon /> {p.cost}
-                    </button>
-                  </div>
-                );
-              })}
+              {prizesLoading ? (
+                <div>Loading rewards…</div>
+              ) : prizes.length === 0 ? (
+                <div>No rewards are currently available.</div>
+              ) : (
+                prizes.map((p) => {
+                  const can = me.balance >= p.cost;
+                  return (
+                    <div key={p.id} style={{ ...S.prizeCard, opacity: can ? 1 : 0.62 }}>
+                      <div style={S.prizeEmoji}>{p.emoji}</div>
+                      <div style={S.prizeName}>{p.name}</div>
+                      <div style={S.prizeMeta}>{p.note || ""}{p.approve ? (p.note ? " · needs approval" : "needs approval") : ""}</div>
+                      <button onClick={() => redeem(p)} style={{ ...S.redeemBtn, ...(can ? {} : S.redeemBtnLocked) }}>
+                        <SprinkleIcon /> {p.cost}
+                      </button>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </>
         ) : (
