@@ -553,9 +553,9 @@ const seedLedger = (people) => {
   });
   // a couple of recognition entries for texture
   const by = (nm) => people.find((p) => p.name === nm);
-  const l = by("Lillie Wegner"), mo = by("Morgan Mulroy");
-  if (l) L.unshift({ id: "S0a", who: l.id, amt: 15, reason: 'Peer recognition from Michael: "saved the Suamico rush"', kind: "peer", by: null, ts: Date.now() });
-  if (mo) L.unshift({ id: "S0b", who: mo.id, amt: 30, reason: "Store Manager award: covered two closing shifts", kind: "manager", by: null, ts: Date.now() });
+  //const l = by("Lillie Wegner"), mo = by("Morgan Mulroy");
+  //if (l) L.unshift({ id: "S0a", who: l.id, amt: 15, reason: 'Peer recognition from Michael: "saved the Suamico rush"', kind: "peer", by: null, ts: Date.now() });
+  //if (mo) L.unshift({ id: "S0b", who: mo.id, amt: 30, reason: "Store Manager award: covered two closing shifts", kind: "manager", by: null, ts: Date.now() });
   return L;
 };
 
@@ -563,8 +563,8 @@ const seedRedemptions = (people) => {
   const by = (nm) => people.find((p) => p.name === nm);
   const k = by("Kaitlyn Hankermeyer"), a = by("Ashley Sierra");
   const out = [];
-  if (k) out.push({ id: "R1", who: k.id, whoName: k.name, prize: "$15 gift card", cost: 215, needsApproval: false, status: "pending", ts: Date.now() - 3600000, handledBy: null });
-  if (a) out.push({ id: "R2", who: a.id, whoName: a.name, prize: "Half-day PTO", cost: 600, needsApproval: true, status: "pending", ts: Date.now() - 7200000, handledBy: null });
+  //if (k) out.push({ id: "R1", who: k.id, whoName: k.name, prize: "$15 gift card", cost: 215, needsApproval: false, status: "pending", ts: Date.now() - 3600000, handledBy: null });
+  //if (a) out.push({ id: "R2", who: a.id, whoName: a.name, prize: "Half-day PTO", cost: 600, needsApproval: true, status: "pending", ts: Date.now() - 7200000, handledBy: null });
   return out;
 };
 
@@ -771,7 +771,7 @@ export default function App() {
         .from('prizes')
         .select('id, name, cost, tier, emoji, note, needs_approval')
         .eq('active', true)
-        .order('sort_order', { ascending: true })
+        .order('cost', { ascending: true })
 
       if (error) {
         console.error('Could not load prizes:', error.message)
@@ -786,6 +786,7 @@ export default function App() {
     loadPrizes()
   }, [session])
 
+  // Handle signin with google
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -793,13 +794,30 @@ export default function App() {
     });
     if (error) setEmployeeLoadError(error.message);
   };
-
+  // Handle logout
   const logout = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) setEmployeeLoadError(error.message);
     setAuthId(null);
     setView("employee");
   };
+
+  // Handle writing of 'give recognition' data
+  const giveRecognition = async ({ recipientId, note }) => {
+  const { data: remaining, error } = await supabase.rpc(
+    'give_peer_recognition',
+    {
+      recipient_id: recipientId,
+      recognition_note: note || null,
+    }
+  )
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  return { remaining }
+}
 
   if (authLoading) return <AuthScreen message="Checking your sign-in…" />;
   if (!session) return <GoogleLogin onSignIn={signInWithGoogle} error={employeeLoadError} />;
@@ -821,7 +839,7 @@ export default function App() {
       <style>{CSS}</style>
       <Header {...{ view: safeView, setView, me, manages, admins, onLogout: logout, pendingCount }} />
       <div style={S.shell}>
-        {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
+        {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, giveRecognition, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
         {safeView === "manager" && manages && <ManagerView {...{ me, employees, post, fireToast, sprinkleBurst }} />}
         {safeView === "queue" && manages && <QueueView {...{ me, redemptions, fulfillRedemption, denyRedemption, fireToast }} />}
         {safeView === "admin" && admins && <AdminView {...{ me, allPeople, ledger, post, addPerson, setInactive, setRole, fireToast }} />}
@@ -929,7 +947,7 @@ function Logo({ size = 40 }) {
 }
 
 /* ---------------- Employee ---------------- */
-function EmployeeView({ me, employees, prizes, prizesLoading, post, myFeed, requestRedemption, fireToast, sprinkleBurst }) {
+function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognition, myFeed, requestRedemption, fireToast, sprinkleBurst }) {
   const peers = employees.filter((e) => e.id !== me.id && EARNS(e)); // can't recognize self or non-earning partners
   const [target, setTarget] = useState(peers[0]?.id || "");
   const [note, setNote] = useState("");
@@ -940,13 +958,42 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, myFeed, requ
     if (me.balance < p.cost) { fireToast(`${p.cost - me.balance} more sprinkles needed`); return; }
     requestRedemption(me, p); // goes to the queue; sprinkles deducted on fulfillment, not now
   };
-  const sendPeer = () => {
+  const [sendingRecognition, setSendingRecognition] = useState(false)
+
+  const sendPeer = async () => {
+    if (!target) {
+      fireToast("Choose a teammate first")
+      return
+    }
+
+    setSendingRecognition(true)
+
+    const result = await giveRecognition({
+      recipientId: target,
+      note,
+    })
+
+    setSendingRecognition(false)
+
+    if (result.error) {
+      fireToast(result.error)
+      return
+    }
+
+    const recipientName = peers.find((person) => person.id === target)?.name
+
+    setPeerLeft(result.remaining)
+    setNote("")
+    sprinkleBurst()
+    fireToast(`Sent ${PEER_AMT} sprinkles to ${firstName(recipientName)}`)
+  }
+  /*const sendPeer = () => {
     if (peerLeft < PEER_AMT) { fireToast("You've used your recognition sprinkles this month"); return; }
     const tn = peers.find((p) => p.id === target)?.name;
     post({ who: target, amt: PEER_AMT, reason: `Peer recognition from ${firstName(me.name)}${note ? `: "${note}"` : ""}`, kind: "peer", by: me.name });
     setPeerLeft((l) => l - PEER_AMT); setNote(""); sprinkleBurst();
     fireToast(`Sent ${PEER_AMT} sprinkles to ${firstName(tn)}`);
-  };
+  };*/
 
   return (
     <div className="grid-main">
@@ -1016,7 +1063,16 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, myFeed, requ
             {peers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note (optional)" style={S.input} maxLength={70} />
-          <button onClick={sendPeer} style={S.primaryBtn}>Send {PEER_AMT} sprinkles</button>
+          <button
+            onClick={sendPeer}
+            disabled={sendingRecognition || !target}
+            style={{
+              ...S.primaryBtn,
+              opacity: sendingRecognition || !target ? 0.55 : 1,
+            }}
+          >
+            {sendingRecognition ? "Sending…" : `Give ${PEER_AMT} sprinkles`}
+          </button>
         </div>
 
         <div style={{ ...S.sectionLabel, marginTop: 22 }}>Your recent activity</div>
