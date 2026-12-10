@@ -577,12 +577,14 @@ let _seq = 1000;
 const nextId = (p) => `${p}${++_seq}`;
 
 export default function App() {
-  const authUserId = session?.user?.id ?? null;
   const [authId, setAuthId] = useState(null);
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [employeeLoading, setEmployeeLoading] = useState(false);
   const [employeeLoadError, setEmployeeLoadError] = useState(null);
+
+  const authUserId = session?.user?.id ?? null;
+
   const [view, setView] = useState("employee");
   const [roster, setRoster] = useState([]); // populated from Supabase after Google sign-in
   // Append-only ledger. Balance = sum of entries for a person. Never edit a balance directly.
