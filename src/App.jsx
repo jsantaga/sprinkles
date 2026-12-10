@@ -586,8 +586,8 @@ export default function App() {
   const [roster, setRoster] = useState([]); // populated from Supabase after Google sign-in
   // Append-only ledger. Balance = sum of entries for a person. Never edit a balance directly.
   const [ledger, setLedger] = useState([]);
-  const [prizes, setPrizes] = useState([]);
   const [prizesLoading, setPrizesLoading] = useState(false);
+  const [prizes, setPrizes] = useState([]);
   const [redemptions, setRedemptions] = useState([]);
   const [toast, setToast] = useState(null);
   const [burst, setBurst] = useState(0);
