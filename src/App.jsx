@@ -981,7 +981,7 @@ function EmployeeView({ me, employees, post, myFeed, requestRedemption, fireToas
         <div style={{ ...S.sectionLabel, marginTop: 22 }}>Your recent activity</div>
         <div style={S.feedCard}>
           {myFeed.length === 0 && <div style={S.feedEmpty}>No activity yet this period. Every hour you work earns sprinkles.</div>}
-          {myFeed.map((f) => <FeedRow key={f.id} f={{ text: f.reason, amt: f.amt, kind: f.kind }} />)}
+          {myFeed.map((f) => <FeedRow key={f.id} f={{ text: f.reason, amt: f.amount, kind: f.kind }} />)}
         </div>
       </aside>
     </div>
