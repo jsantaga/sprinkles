@@ -532,8 +532,6 @@ const EARNS = (e) => e.earns !== false;
   { id: "p9", name: "Dinner for two", cost: 950, tier: "Sundae", emoji: "🍝" },
   { id: "p10", name: "Full PTO day", cost: 1150, tier: "Sundae", emoji: "☀️", approve: true },
 ];*/
-const [prizes, setPrizes] = useState([])
-const [prizesLoading, setPrizesLoading] = useState(false)
 
 const PEER_AMT = 15;
 
@@ -588,6 +586,8 @@ export default function App() {
   const [roster, setRoster] = useState([]); // populated from Supabase after Google sign-in
   // Append-only ledger. Balance = sum of entries for a person. Never edit a balance directly.
   const [ledger, setLedger] = useState([]);
+  const [prizes, setPrizes] = useState([]);
+  const [prizesLoading, setPrizesLoading] = useState(false);
   const [redemptions, setRedemptions] = useState([]);
   const [toast, setToast] = useState(null);
   const [burst, setBurst] = useState(0);
@@ -758,32 +758,32 @@ export default function App() {
 
   // Query prize details from database
   useEffect(() => {
-  if (!session) {
-    setPrizes([])
-    return
-  }
-
-  async function loadPrizes() {
-    setPrizesLoading(true)
-
-    const { data, error } = await supabase
-      .from('prizes')
-      .select('id, name, cost, tier, emoji, note, needs_approval')
-      .eq('active', true)
-      .order('sort_order', { ascending: true })
-
-    if (error) {
-      console.error('Could not load prizes:', error.message)
-      setPrizesLoading(false)
+    if (!session) {
+      setPrizes([])
       return
     }
 
-    setPrizes(data ?? [])
-    setPrizesLoading(false)
-  }
+    async function loadPrizes() {
+      setPrizesLoading(true)
 
-  loadPrizes()
-}, [session])
+      const { data, error } = await supabase
+        .from('prizes')
+        .select('id, name, cost, tier, emoji, note, needs_approval')
+        .eq('active', true)
+        .order('sort_order', { ascending: true })
+
+      if (error) {
+        console.error('Could not load prizes:', error.message)
+        setPrizesLoading(false)
+        return
+      }
+
+      setPrizes(data ?? [])
+      setPrizesLoading(false)
+    }
+
+    loadPrizes()
+  }, [session])
 
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
