@@ -1158,6 +1158,13 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
     loadTeamBalances()
   }, [me.id])
 
+  // Select first employee after budgets/employees load
+  useEffect(() => {
+    if (!target && targets.length > 0) {
+      setTarget(targets[0].id)
+    }
+  }, [teamBalances])
+
   // Handle loading of team member balances
   const loadTeamBalances = async () => {
     setTeamBalancesLoading(true)
