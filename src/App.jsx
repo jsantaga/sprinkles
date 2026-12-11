@@ -1482,11 +1482,11 @@ function QueueView({ me, redemptions, redemptionsLoading, fulfillRedemption, den
               </div>
               {r.status === "pending" && (
                 <div style={{ display: "flex", gap: 6 }}>
-                  <button style={S.fulfillBtn} onClick={() => handleFulfill(redemption)}>
+                  <button style={S.fulfillBtn} onClick={() => handleFulfill(r)}>
                     Fulfill
                   </button>
 
-                  <button style={S.denyBtn} onClick={() => handleDeny(redemption)}>
+                  <button style={S.denyBtn} onClick={() => handleDeny(r)}>
                     Deny
                   </button>
                 </div>
