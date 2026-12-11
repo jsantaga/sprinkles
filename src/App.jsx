@@ -1202,7 +1202,7 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
           <div style={{ ...S.heroLabel, marginTop: 12 }}>Discretionary budget left this month</div>
           <div style={S.heroBalance}><SprinkleIcon big /><span>{budgetLoading
   ? "Loading budget…"
-  : ${budget}}</span><span style={S.ofTotal}>/ {cap}</span></div>
+  : `${budget} sprinkles left this month`}</span><span style={S.ofTotal}>/ {cap}</span></div>
           <div style={S.budgetBar}><div style={{ ...S.budgetFill, width: `${pct}%` }} /></div>
           <div style={S.heroWorth}>{ROLE_BUDGET_LABEL[mgr.role]}. Caps keep awards fair and costs predictable; budget resets on the 1st. You can't award to yourself.</div>
         </div>
