@@ -688,14 +688,39 @@ export default function App() {
     fireToast(`📧 Email sent to redemptions@sarasgelato.com — ${person.name} requested ${prize.name}`);
   };*/
 
-  const fulfillRedemption = (r, actorName) => {
+  // ---- handle fulfilling of a redemption
+  const fulfillRedemption = async (redemption, note = "") => {
+    const { error } = await supabase.rpc("fulfill_redemption", {
+      p_redemption_id: redemption.id,
+      p_fulfillment_note: note,
+    })
+
+    if (error) return { error: error.message }
+
+    await loadRedemptions()
+    return { success: true }
+  }
+  /*const fulfillRedemption = (r, actorName) => {
     // Deduct on fulfillment (not on request) so a denied request costs nothing.
     post({ who: r.who, amt: -r.cost, reason: `Redeemed: ${r.prize}`, kind: "redeem", by: actorName });
     setRedemptions((prev) => prev.map((x) => (x.id === r.id ? { ...x, status: "fulfilled", handledBy: actorName } : x)));
-  };
-  const denyRedemption = (r, actorName) => {
+  };*/
+
+  // ---- handle denying of a redemption
+  const denyRedemption = async (redemption, note = "") => {
+    const { error } = await supabase.rpc("deny_redemption", {
+      p_redemption_id: redemption.id,
+      p_denial_note: note,
+    })
+
+    if (error) return { error: error.message }
+
+    await loadRedemptions()
+    return { success: true }
+  }
+  /*const denyRedemption = (r, actorName) => {
     setRedemptions((prev) => prev.map((x) => (x.id === r.id ? { ...x, status: "denied", handledBy: actorName } : x)));
-  };
+  };*/
 
   // ---- roster admin ----
   const addPerson = (p) => { setRoster((prev) => [...prev, p]); if (p.seed) post({ who: p.id, amt: p.seed, reason: "Starting balance (admin)", kind: "admin", by: p._by }); };
@@ -1398,6 +1423,30 @@ function QueueView({ me, redemptions, redemptionsLoading, fulfillRedemption, den
     const h = Math.round(m / 60); return h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
   };
 
+  // define action handlers ensure action handlers await database result
+  const handleFulfill = async (redemption) => {
+    const result = await fulfillRedemption(redemption)
+
+    if (result.error) {
+      fireToast(result.error)
+      return
+    }
+
+    fireToast(`${redemption.prize} marked fulfilled`)
+  }
+
+  // define action handlers ensure action handlers await database result
+  const handleDeny = async (redemption) => {
+    const result = await denyRedemption(redemption)
+
+    if (result.error) {
+      fireToast(result.error)
+      return
+    }
+
+    fireToast(`${redemption.prize} request denied`)
+  }
+
   if (redemptionsLoading) {
     return <div style={S.feedEmpty}>Loading redemption requests…</div>
   };
@@ -1433,10 +1482,13 @@ function QueueView({ me, redemptions, redemptionsLoading, fulfillRedemption, den
               </div>
               {r.status === "pending" && (
                 <div style={{ display: "flex", gap: 6 }}>
-                  <button onClick={() => { fulfillRedemption(r, me.name); fireToast(`Fulfilled — ${r.cost} sprinkles deducted from ${firstName(r.whoName)}`); }} style={S.fulfillBtn}>
-                    {r.needsApproval ? "Approve & fulfill" : "Mark fulfilled"}
+                  <button style={S.fulfillBtn} onClick={() => handleFulfill(redemption)}>
+                    Fulfill
                   </button>
-                  <button onClick={() => { denyRedemption(r, me.name); fireToast("Request denied — no sprinkles deducted"); }} style={S.denyBtn}>Deny</button>
+
+                  <button style={S.denyBtn} onClick={() => handleDeny(redemption)}>
+                    Deny
+                  </button>
                 </div>
               )}
             </div>
