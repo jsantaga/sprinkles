@@ -568,6 +568,22 @@ const seedRedemptions = (people) => {
   return out;
 };
 
+const toRedemption = (row) => ({
+  id: row.id,
+  who: row.employee_id,
+  whoName: row.employee_name,
+  prize: row.prize_name,
+  cost: row.cost,
+  needsApproval: row.needs_approval,
+  status: row.status,
+  fulfillmentNote: row.fulfillment_note,
+  handledBy: row.handled_by_name,
+  ts: new Date(row.created_at).getTime(),
+  handledAt: row.handled_at
+    ? new Date(row.handled_at).getTime()
+    : null,
+});
+
 /* ============================================================ */
 /* Roles that can see the full team + economics and use the Manager tab. */
 const CAN_MANAGE = (e) => ["Administrator", "Store Director", "Store Manager"].includes(e.role);
@@ -762,21 +778,6 @@ export default function App() {
       handledBy: row.handled_by,
       fulfillmentNote: row.fulfillment_note,
     });*/
-    const toRedemption = (row) => ({
-      id: row.id,
-      who: row.employee_id,
-      whoName: row.employee_name,
-      prize: row.prize_name,
-      cost: row.cost,
-      needsApproval: row.needs_approval,
-      status: row.status,
-      fulfillmentNote: row.fulfillment_note,
-      handledBy: row.handled_by_name,
-      ts: new Date(row.created_at).getTime(),
-      handledAt: row.handled_at
-        ? new Date(row.handled_at).getTime()
-        : null,
-    });
 
     async function loadEmployees() {
       setEmployeeLoading(true);
