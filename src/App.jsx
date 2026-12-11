@@ -610,14 +610,43 @@ export default function App() {
   };
 
   // ---- redemption request → goes to queue, sprinkles held but not yet deducted ----
-  const requestRedemption = (person, prize) => {
+  const requestRedemption = async (prize) => {
+    const { data: redemptionId, error } = await supabase.rpc(
+      "request_redemption",
+      {
+        p_prize_id: prize.id,
+      }
+    )
+
+    if (error) {
+      return { error: error.message }
+    }
+
+    setRedemptions((previous) => [
+      {
+        id: redemptionId,
+        who: me.id,
+        whoName: me.name,
+        prize: prize.name,
+        cost: prize.cost,
+        needsApproval: !!prize.approve,
+        status: "pending",
+        ts: Date.now(),
+        handledBy: null,
+      },
+      ...previous,
+    ])
+
+    return { success: true }
+  }
+  /*const requestRedemption = (person, prize) => {
     setRedemptions((prev) => [{
       id: nextId("R"), who: person.id, whoName: person.name, prize: prize.name,
       cost: prize.cost, needsApproval: !!prize.approve, status: "pending", ts: Date.now(), handledBy: null,
     }, ...prev]);
     // Simulated production email to the fulfillment address.
     fireToast(`📧 Email sent to redemptions@sarasgelato.com — ${person.name} requested ${prize.name}`);
-  };
+  };*/
 
   const fulfillRedemption = (r, actorName) => {
     // Deduct on fulfillment (not on request) so a denied request costs nothing.
@@ -696,6 +725,18 @@ export default function App() {
       // These are currently stored only in the browser ledger, not employees.
       worked: 0,
       balance: 0,
+    });
+
+    const toRedemption = (row) => ({
+      id: row.id,
+      who: row.employee_id,
+      prize: row.prize_name,
+      cost: row.cost,
+      needsApproval: row.needs_approval,
+      status: row.status,
+      ts: new Date(row.created_at).getTime(),
+      handledBy: row.handled_by,
+      fulfillmentNote: row.fulfillment_note,
     });
 
     async function loadEmployees() {
@@ -975,7 +1016,8 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
   const redeem = (p) => {
     if (!EARNS(me)) { fireToast("Partners distribute sprinkles but don't redeem them"); return; }
     if (me.balance < p.cost) { fireToast(`${p.cost - me.balance} more sprinkles needed`); return; }
-    requestRedemption(me, p); // goes to the queue; sprinkles deducted on fulfillment, not now
+    //requestRedemption(me, p); // goes to the queue; sprinkles deducted on fulfillment, not now
+    const result = await requestRedemption(prize)
   };
   const [sendingRecognition, setSendingRecognition] = useState(false)
 
