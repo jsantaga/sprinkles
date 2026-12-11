@@ -1575,7 +1575,7 @@ function AdminView({ me, allPeople, ledger, postManualAdjustment, addPerson, set
         {section === "adjust" && <AdjustPanel {...{ active, postManualAdjustment, me, fireToast }} />}
         {section === "add" && <AddPanel {...{ addPerson, me, fireToast }} />}
         {section === "people" && <PeoplePanel {...{ allPeople, setInactive, setRole, me, fireToast }} />}
-        {section === "ledger" && <LedgerPanel {...{ ledger, allPeople }} />}
+        {section === "ledger" && <AdminLedgerPanel me={me} />}
         {section === "rules" && <RulesPanel />}
       </div>
 
@@ -1712,6 +1712,98 @@ function PeoplePanel({ allPeople, setInactive, setRole, me, fireToast }) {
       ))}
     </div>
   );
+}
+
+function AdminLedgerPanel({ me }) {
+  const [entries, setEntries] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const loadLedgerEntries = async () => {
+    setLoading(true)
+    setError(null)
+
+    const { data, error } = await supabase.rpc(
+      "get_admin_ledger_entries"
+    )
+
+    if (error) {
+      console.error("Could not load admin ledger:", error.message)
+      setError(error.message)
+      setLoading(false)
+      return
+    }
+
+    const mappedEntries = (data ?? []).map((row) => ({
+      id: row.ledger_id,
+      who: row.employee_id,
+      whoName: row.employee_name,
+      amt: row.amount,
+      reason: row.entry_reason,
+      kind: row.entry_kind,
+      by: row.actor_name,
+      ts: new Date(row.created_at).getTime(),
+    }))
+
+    setEntries(mappedEntries)
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    loadLedgerEntries()
+  }, [me.id])
+
+  const formatDate = (timestamp) =>
+    new Date(timestamp).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })
+
+  if (loading) {
+    return <div style={S.feedEmpty}>Loading ledger entries…</div>
+  }
+
+  if (error) {
+    return (
+      <div style={S.feedEmpty}>
+        Could not load the ledger: {error}
+      </div>
+    )
+  }
+
+  return (
+    <div style={S.feedCard}>
+      {entries.length === 0 && (
+        <div style={S.feedEmpty}>No ledger transactions yet.</div>
+      )}
+
+      {entries.slice(0, 60).map((entry) => (
+        <div key={entry.id} style={S.feedRow}>
+          <div style={S.feedText}>
+            <b>{entry.whoName}</b> — {entry.reason}
+
+            <div style={{ fontSize: 11, color: C.sub }}>
+              {formatDate(entry.ts)}
+              {entry.by ? ` · by ${entry.by}` : " · system"}
+              {` · ${entry.kind}`}
+            </div>
+          </div>
+
+          <div
+            style={{
+              ...S.feedAmt,
+              background: entry.amt < 0 ? C.lilac : "#EAF7EE",
+              color: entry.amt < 0 ? C.navy : "#2f7d46",
+            }}
+          >
+            {entry.amt > 0 ? "+" : ""}
+            {entry.amt}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 function LedgerPanel({ ledger, allPeople }) {
