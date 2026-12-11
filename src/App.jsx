@@ -825,7 +825,7 @@ export default function App() {
   // Handle writing of 'manager recognition' data
   const giveManagerAward = async ({ recipientId, amount, reason }) => {
     const { data: remaining, error } = await supabase.rpc(
-      "give_manager_award",
+      'give_manager_award',
       {
         recipient_id: recipientId,
         award_amount: Number(amount),
