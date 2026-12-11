@@ -1108,13 +1108,45 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
 function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkleBurst }) {
   const mgr = me; // the logged-in manager is the one awarding — no impersonation
   const cap = ROLE_BUDGET[mgr.role] ?? 100;
-  const [budget, setBudget] = useState(cap);
+
+  // Calculate remaining sprinkles budget
+  //const [budget, setBudget] = useState(cap);
+  const [budget, setBudget] = useState(null)
+  const [budgetLoading, setBudgetLoading] = useState(true)
+
   // Targets: everyone except yourself, and excluding non-earning partners.
   const targets = employees.filter((e) => e.id !== mgr.id && EARNS(e));
   const [target, setTarget] = useState(targets[0]?.id || "");
   const [amt, setAmt] = useState(20);
   const [reason, setReason] = useState("");
   const [sendingAward, setSendingAward] = useState(false);
+
+  useEffect(() => {
+    let active = true
+
+    async function loadBudget() {
+      const { data, error } = await supabase.rpc("get_manager_budget")
+
+      if (error) {
+        console.error("Could not load manager budget:", error.message)
+        if (active) setBudgetLoading(false)
+        return
+      }
+
+      const result = data?.[0]
+
+      if (active && result) {
+        setBudget(result.remaining_sprinkles)
+        setBudgetLoading(false)
+      }
+    }
+
+    loadBudget()
+
+    return () => {
+      active = false
+    }
+  }, [me.id])
 
   const award = async () => {
     const amount = Number(amt)
@@ -1168,7 +1200,9 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
         <div style={S.heroCard}>
           <div style={S.heroLabel}>{mgr.role} · {mgr.name}</div>
           <div style={{ ...S.heroLabel, marginTop: 12 }}>Discretionary budget left this month</div>
-          <div style={S.heroBalance}><SprinkleIcon big /><span>{budget}</span><span style={S.ofTotal}>/ {cap}</span></div>
+          <div style={S.heroBalance}><SprinkleIcon big /><span>{budgetLoading
+  ? "Loading budget…"
+  : ${budget}}</span><span style={S.ofTotal}>/ {cap}</span></div>
           <div style={S.budgetBar}><div style={{ ...S.budgetFill, width: `${pct}%` }} /></div>
           <div style={S.heroWorth}>{ROLE_BUDGET_LABEL[mgr.role]}. Caps keep awards fair and costs predictable; budget resets on the 1st. You can't award to yourself.</div>
         </div>
