@@ -1013,7 +1013,7 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
   const [note, setNote] = useState("");
   const [peerLeft, setPeerLeft] = useState(ROLE_BUDGET[me.role] ?? 50);
 
-  const redeem = (p) => {
+  const redeem = async (p) => {
     if (!EARNS(me)) { fireToast("Partners distribute sprinkles but don't redeem them"); return; }
     if (me.balance < p.cost) { fireToast(`${p.cost - me.balance} more sprinkles needed`); return; }
     //requestRedemption(me, p); // goes to the queue; sprinkles deducted on fulfillment, not now
