@@ -569,7 +569,7 @@ const seedRedemptions = (people) => {
 };
 
 const toRedemption = (row) => ({
-  id: row.id,
+  id: row.redemption_id,
   who: row.employee_id,
   whoName: row.employee_name,
   prize: row.prize_name,
