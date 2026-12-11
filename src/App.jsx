@@ -606,8 +606,6 @@ export default function App() {
   const employees = roster.filter((e) => !e.inactive).map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const allPeople = roster.map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const me = employees.find((e) => e.id === authId);
-  const manages = !!me && CAN_MANAGE(me)
-  const admins = !!me && CAN_ADMIN(me)
 
 
   // ---- the single write path: post a ledger entry ----
