@@ -647,7 +647,7 @@ export default function App() {
   }
 
   // ---- query the list of pending redemptions for managers + admins ----
-  const loadRedemptions = () => {
+  const loadRedemptions = async () => {
     setRedemptionsLoading(true)
 
     const { data, error } = await supabase.rpc(
