@@ -722,6 +722,43 @@ export default function App() {
     setRedemptions((prev) => prev.map((x) => (x.id === r.id ? { ...x, status: "denied", handledBy: actorName } : x)));
   };*/
 
+  // ---- manual admin ledger adjustments
+  const postManualAdjustment = async ({
+    employeeId,
+    amount,
+    reason,
+  }) => {
+    const { data, error } = await supabase.rpc(
+      "post_manual_adjustment",
+      {
+        p_employee_id: employeeId,
+        p_amount: Number(amount),
+        p_reason: reason,
+      }
+    )
+
+    if (error) return { error: error.message }
+
+    const entry = data?.[0]
+
+    if (entry) {
+      setLedger((previous) => [
+        {
+          id: entry.ledger_id,
+          who: entry.employee_id,
+          amt: entry.amount,
+          reason: entry.entry_reason,
+          kind: entry.entry_kind,
+          by: entry.actor_name,
+          ts: new Date(entry.created_at).getTime(),
+        },
+        ...previous,
+      ])
+    }
+
+    return { success: true }
+  }
+
   // ---- roster admin ----
   const addPerson = (p) => { setRoster((prev) => [...prev, p]); if (p.seed) post({ who: p.id, amt: p.seed, reason: "Starting balance (admin)", kind: "admin", by: p._by }); };
   const setInactive = (id, val, actorName) => {
@@ -976,7 +1013,7 @@ export default function App() {
         {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, giveRecognition, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
         {safeView === "manager" && manages && <ManagerView {...{ me, employees, post, giveManagerAward, fireToast, sprinkleBurst }} />}
         {safeView === "queue" && manages && <QueueView {...{ me, redemptions, redemptionsLoading, fulfillRedemption, denyRedemption, fireToast, loadRedemptions }} />}
-        {safeView === "admin" && admins && <AdminView {...{ me, allPeople, ledger, post, addPerson, setInactive, setRole, fireToast }} />}
+        {safeView === "admin" && admins && <AdminView {...{ me, allPeople, ledger, postManualAdjustment, addPerson, setInactive, setRole, fireToast }} />}
       </div>
       {toast && <Toast msg={toast} />}
       {burst > 0 && <SprinkleBurst key={burst} />}
@@ -1512,7 +1549,7 @@ function QueueView({ me, redemptions, redemptionsLoading, fulfillRedemption, den
 }
 
 /* ---------------- Admin console ---------------- */
-function AdminView({ me, allPeople, ledger, post, addPerson, setInactive, setRole, fireToast }) {
+function AdminView({ me, allPeople, ledger, postManualAdjustment, addPerson, setInactive, setRole, fireToast }) {
   const [section, setSection] = useState("adjust");
   const active = allPeople.filter((e) => !e.inactive);
   const total = active.reduce((s, e) => s + e.balance, 0);
@@ -1535,7 +1572,7 @@ function AdminView({ me, allPeople, ledger, post, addPerson, setInactive, setRol
           ))}
         </div>
 
-        {section === "adjust" && <AdjustPanel {...{ active, post, me, fireToast }} />}
+        {section === "adjust" && <AdjustPanel {...{ active, postManualAdjustment, me, fireToast }} />}
         {section === "add" && <AddPanel {...{ addPerson, me, fireToast }} />}
         {section === "people" && <PeoplePanel {...{ allPeople, setInactive, setRole, me, fireToast }} />}
         {section === "ledger" && <LedgerPanel {...{ ledger, allPeople }} />}
@@ -1577,16 +1614,27 @@ function AdminView({ me, allPeople, ledger, post, addPerson, setInactive, setRol
   );
 }
 
-function AdjustPanel({ active, post, me, fireToast }) {
+function AdjustPanel({ active, postManualAdjustment, me, fireToast }) {
   const [target, setTarget] = useState(active[0]?.id || "");
   const [amt, setAmt] = useState("");
   const [reason, setReason] = useState("");
-  const apply = () => {
+  const apply = async () => {
     const n = parseInt(amt, 10);
     if (!n) { fireToast("Enter a non-zero amount (use − to deduct)"); return; }
     if (!reason.trim()) { fireToast("A reason is required for every adjustment"); return; }
     const name = active.find((e) => e.id === target)?.name;
-    post({ who: target, amt: n, reason: `Manual adjustment: ${reason}`, kind: "admin", by: me.name });
+
+    const result = await postManualAdjustment({
+      employeeId: target,
+      amount: n,
+      reason: reason.trim(),
+    });
+
+    if (result.error) {
+      fireToast(result.error)
+      return
+    };
+
     setAmt(""); setReason("");
     fireToast(`${n > 0 ? "+" : ""}${n} to ${firstName(name)} — logged`);
   };
