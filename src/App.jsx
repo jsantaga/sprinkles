@@ -1114,13 +1114,18 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
   const [budget, setBudget] = useState(null)
   const [budgetLoading, setBudgetLoading] = useState(true)
 
+  // Calculate team budgets
+  const [teamBalances, setTeamBalances] = useState([])
+  const [teamBalancesLoading, setTeamBalancesLoading] = useState(true)
+
   // Targets: everyone except yourself, and excluding non-earning partners.
-  const targets = employees.filter((e) => e.id !== mgr.id && EARNS(e));
+  const targets = teamBalances.filter((e) => e.id !== mgr.id && EARNS(e));
   const [target, setTarget] = useState(targets[0]?.id || "");
   const [amt, setAmt] = useState(20);
   const [reason, setReason] = useState("");
   const [sendingAward, setSendingAward] = useState(false);
 
+  // Query manager budget
   useEffect(() => {
     let active = true
 
@@ -1148,6 +1153,39 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
     }
   }, [me.id])
 
+  // Query team budgets
+  useEffect(() => {
+    loadTeamBalances()
+  }, [me.id])
+
+  // Handle loading of team member balances
+  const loadTeamBalances = async () => {
+    setTeamBalancesLoading(true)
+
+    const { data, error } = await supabase.rpc(
+      "get_manager_team_balances"
+    )
+
+    if (error) {
+      console.error("Could not load team balances:", error.message)
+      setTeamBalancesLoading(false)
+      return
+    }
+
+    const team = (data ?? []).map((employee) => ({
+      id: employee.employee_id,
+      name: employee.employee_name,
+      role: employee.employee_role,
+      site: employee.employee_site,
+      earns: employee.employee_earns,
+      balance: employee.balance,
+    }))
+
+    setTeamBalances(team)
+    setTeamBalancesLoading(false)
+  }
+
+  // Handle the awarding of manager sprinkles/recognition
   const award = async () => {
     const amount = Number(amt)
 
@@ -1179,6 +1217,7 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
     const recipientName = employees.find((employee) => employee.id === target)?.name
 
     setBudget(result.remaining)
+    await loadTeamBalances()
     setReason("")
     sprinkleBurst()
     fireToast(`Awarded ${amount} sprinkles to ${firstName(recipientName)}`)
@@ -1237,7 +1276,7 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
       <aside>
         <div style={S.sectionLabel}>Team balances</div>
         <div style={S.feedCard}>
-          {[...employees].sort((a, b) => b.balance - a.balance).map((e) => (
+          {[...teamBalances].sort((a, b) => b.balance - a.balance).map((e) => (
             <div key={e.id} style={S.balRow}>
               <div><div style={S.balName}>{e.name}{e.id === mgr.id ? " (you)" : ""}</div><div style={S.balRole}>{e.role} · {e.site}</div></div>
               <div style={S.balAmt}><SprinkleIcon /> {e.balance}</div>
