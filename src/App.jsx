@@ -877,7 +877,7 @@ export default function App() {
     }
 
     loadRedemptions()
-  }, [me?.id, manages]);
+  }, [authId, manages]);
 
   // Handle signin with google
   const signInWithGoogle = async () => {
