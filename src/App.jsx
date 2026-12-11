@@ -589,7 +589,10 @@ export default function App() {
   const [roster, setRoster] = useState([]); // populated from Supabase after Google sign-in
   // Append-only ledger. Balance = sum of entries for a person. Never edit a balance directly.
   const [ledger, setLedger] = useState([]);
+  //const [redemptions, setRedemptions] = useState([]);
   const [redemptions, setRedemptions] = useState([]);
+  const [redemptionsLoading, setRedemptionsLoading] = useState(false);
+
   const [prizes, setPrizes] = useState([]);
   const [prizesLoading, setPrizesLoading] = useState(false);
   const [toast, setToast] = useState(null);
@@ -603,6 +606,9 @@ export default function App() {
   const employees = roster.filter((e) => !e.inactive).map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const allPeople = roster.map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const me = employees.find((e) => e.id === authId);
+  const manages = !!me && CAN_MANAGE(me)
+  const admins = !!me && CAN_ADMIN(me)
+
 
   // ---- the single write path: post a ledger entry ----
   const post = ({ who, amt, reason, kind, by }) => {
@@ -638,6 +644,24 @@ export default function App() {
     ])
 
     return { success: true }
+  }
+
+  // ---- query the list of pending redemptions for managers + admins ----
+  const loadRedemptions = async () => {
+    setRedemptionsLoading(true)
+
+    const { data, error } = await supabase.rpc(
+      "get_manager_redemptions"
+    )
+
+    if (error) {
+      console.error("Could not load redemptions:", error.message)
+      setRedemptionsLoading(false)
+      return
+    }
+
+    setRedemptions((data ?? []).map(toRedemption))
+    setRedemptionsLoading(false)
   }
   /*const requestRedemption = (person, prize) => {
     setRedemptions((prev) => [{
@@ -727,7 +751,7 @@ export default function App() {
       balance: 0,
     });
 
-    const toRedemption = (row) => ({
+    /*const toRedemption = (row) => ({
       id: row.id,
       who: row.employee_id,
       prize: row.prize_name,
@@ -737,6 +761,21 @@ export default function App() {
       ts: new Date(row.created_at).getTime(),
       handledBy: row.handled_by,
       fulfillmentNote: row.fulfillment_note,
+    });*/
+    const toRedemption = (row) => ({
+      id: row.id,
+      who: row.employee_id,
+      whoName: row.employee_name,
+      prize: row.prize_name,
+      cost: row.cost,
+      needsApproval: row.needs_approval,
+      status: row.status,
+      fulfillmentNote: row.fulfillment_note,
+      handledBy: row.handled_by_name,
+      ts: new Date(row.created_at).getTime(),
+      handledAt: row.handled_at
+        ? new Date(row.handled_at).getTime()
+        : null,
     });
 
     async function loadEmployees() {
@@ -828,7 +867,17 @@ export default function App() {
     }
 
     loadPrizes()
-  }, [session])
+  }, [session]);
+
+  // Load the redemptions queue whenever signed in manager changes
+  useEffect(() => {
+    if (!manages) {
+      setRedemptions([])
+      return
+    }
+
+    loadRedemptions()
+  }, [me?.id, manages]);
 
   // Handle signin with google
   const signInWithGoogle = async () => {
@@ -885,8 +934,8 @@ export default function App() {
   if (employeeLoadError) return <AuthScreen message={`Could not load your employee profile: ${employeeLoadError}`} onSignOut={logout} />;
   if (!me) return <AccessDenied email={session.user.email} onSignOut={logout} />;
 
-  const manages = CAN_MANAGE(me);
-  const admins = CAN_ADMIN(me);
+  const manages = !!me && CAN_MANAGE(me);
+  const admins = !!me && CAN_ADMIN(me);
   const pendingCount = redemptions.filter((r) => r.status === "pending").length;
   let safeView = view;
   if (!manages && view !== "employee") safeView = "employee";
@@ -901,7 +950,7 @@ export default function App() {
       <div style={S.shell}>
         {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, giveRecognition, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
         {safeView === "manager" && manages && <ManagerView {...{ me, employees, post, giveManagerAward, fireToast, sprinkleBurst }} />}
-        {safeView === "queue" && manages && <QueueView {...{ me, redemptions, fulfillRedemption, denyRedemption, fireToast }} />}
+        {safeView === "queue" && manages && <QueueView {...{ me, redemptions, redemptionsLoading, fulfillRedemption, denyRedemption, fireToast, loadRedemptions }} />}
         {safeView === "admin" && admins && <AdminView {...{ me, allPeople, ledger, post, addPerson, setInactive, setRole, fireToast }} />}
       </div>
       {toast && <Toast msg={toast} />}
@@ -1338,7 +1387,7 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
 }
 
 /* ---------------- Redemption Queue ---------------- */
-function QueueView({ me, redemptions, fulfillRedemption, denyRedemption, fireToast }) {
+function QueueView({ me, redemptions, redemptionsLoading, fulfillRedemption, denyRedemption, fireToast, loadRedemptions }) {
   const [tab, setTab] = useState("pending");
   const pending = redemptions.filter((r) => r.status === "pending");
   const history = redemptions.filter((r) => r.status !== "pending");
@@ -1347,6 +1396,10 @@ function QueueView({ me, redemptions, fulfillRedemption, denyRedemption, fireToa
     const m = Math.round((Date.now() - ts) / 60000);
     if (m < 60) return `${m}m ago`;
     const h = Math.round(m / 60); return h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
+  };
+
+  if (redemptionsLoading) {
+    return <div style={S.feedEmpty}>Loading redemption requests…</div>
   };
 
   return (
