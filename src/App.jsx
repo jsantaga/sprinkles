@@ -1017,7 +1017,7 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
     if (!EARNS(me)) { fireToast("Partners distribute sprinkles but don't redeem them"); return; }
     if (me.balance < p.cost) { fireToast(`${p.cost - me.balance} more sprinkles needed`); return; }
     //requestRedemption(me, p); // goes to the queue; sprinkles deducted on fulfillment, not now
-    const result = await requestRedemption(prize)
+    const result = await requestRedemption(p);
   };
   const [sendingRecognition, setSendingRecognition] = useState(false)
 
