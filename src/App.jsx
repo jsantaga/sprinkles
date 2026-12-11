@@ -1116,7 +1116,7 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
   const [reason, setReason] = useState("");
   const [sendingAward, setSendingAward] = useState(false);
 
-  const award = () => {
+  const award = async () => {
     const amount = Number(amt)
 
     if (!amount || amount <= 0) return
