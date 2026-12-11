@@ -606,6 +606,8 @@ export default function App() {
   const employees = roster.filter((e) => !e.inactive).map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const allPeople = roster.map((e) => ({ ...e, balance: balanceOf(e.id) }));
   const me = employees.find((e) => e.id === authId);
+  const manages = !!me && CAN_MANAGE(me);
+  const admins = !!me && CAN_ADMIN(me);
 
 
   // ---- the single write path: post a ledger entry ----
@@ -645,7 +647,7 @@ export default function App() {
   }
 
   // ---- query the list of pending redemptions for managers + admins ----
-  const loadRedemptions = async () => {
+  const loadRedemptions = () => {
     setRedemptionsLoading(true)
 
     const { data, error } = await supabase.rpc(
@@ -932,8 +934,7 @@ export default function App() {
   if (employeeLoadError) return <AuthScreen message={`Could not load your employee profile: ${employeeLoadError}`} onSignOut={logout} />;
   if (!me) return <AccessDenied email={session.user.email} onSignOut={logout} />;
 
-  const manages = !!me && CAN_MANAGE(me);
-  const admins = !!me && CAN_ADMIN(me);
+  
   const pendingCount = redemptions.filter((r) => r.status === "pending").length;
   let safeView = view;
   if (!manages && view !== "employee") safeView = "employee";
