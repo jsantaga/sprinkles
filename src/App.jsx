@@ -805,22 +805,38 @@ export default function App() {
     setView("employee");
   };
 
-  // Handle writing of 'give recognition' data
+  // Handle writing of 'peer recognition' data
   const giveRecognition = async ({ recipientId, note }) => {
-  const { data: remaining, error } = await supabase.rpc(
-    'give_peer_recognition',
-    {
-      recipient_id: recipientId,
-      recognition_note: note || null,
-    }
-  )
+    const { data: remaining, error } = await supabase.rpc(
+      'give_peer_recognition',
+      {
+        recipient_id: recipientId,
+        recognition_note: note || null,
+      }
+    )
 
-  if (error) {
-    return { error: error.message }
+    if (error) {
+      return { error: error.message }
+    }
+
+    return { remaining }
   }
 
-  return { remaining }
-}
+  // Handle writing of 'manager recognition' data
+  const giveManagerAward = async ({ recipientId, amount, reason }) => {
+    const { data: remaining, error } = await supabase.rpc(
+      "give_manager_award",
+      {
+        recipient_id: recipientId,
+        award_amount: Number(amount),
+        award_reason: reason,
+      }
+    )
+
+    if (error) return { error: error.message }
+
+    return { remaining }
+  }
 
   if (authLoading) return <AuthScreen message="Checking your sign-in…" />;
   if (!session) return <GoogleLogin onSignIn={signInWithGoogle} error={employeeLoadError} />;
@@ -843,7 +859,7 @@ export default function App() {
       <Header {...{ view: safeView, setView, me, manages, admins, onLogout: logout, pendingCount }} />
       <div style={S.shell}>
         {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, giveRecognition, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
-        {safeView === "manager" && manages && <ManagerView {...{ me, employees, post, fireToast, sprinkleBurst }} />}
+        {safeView === "manager" && manages && <ManagerView {...{ me, employees, post, giveManagerAward, fireToast, sprinkleBurst }} />}
         {safeView === "queue" && manages && <QueueView {...{ me, redemptions, fulfillRedemption, denyRedemption, fireToast }} />}
         {safeView === "admin" && admins && <AdminView {...{ me, allPeople, ledger, post, addPerson, setInactive, setRole, fireToast }} />}
       </div>
@@ -1089,7 +1105,7 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
 }
 
 /* ---------------- Manager ---------------- */
-function ManagerView({ me, employees, post, fireToast, sprinkleBurst }) {
+function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkleBurst }) {
   const mgr = me; // the logged-in manager is the one awarding — no impersonation
   const cap = ROLE_BUDGET[mgr.role] ?? 100;
   const [budget, setBudget] = useState(cap);
@@ -1098,9 +1114,44 @@ function ManagerView({ me, employees, post, fireToast, sprinkleBurst }) {
   const [target, setTarget] = useState(targets[0]?.id || "");
   const [amt, setAmt] = useState(20);
   const [reason, setReason] = useState("");
+  const [sendingAward, setSendingAward] = useState(false);
 
   const award = () => {
-    if (amt <= 0) return;
+    const amount = Number(amt)
+
+    if (!amount || amount <= 0) return
+    if (target === mgr.id) {
+      fireToast("You can't award sprinkles to yourself")
+      return
+    }
+    if (!reason.trim()) {
+      fireToast("Add a reason so the award is auditable")
+      return
+    }
+
+    setSendingAward(true)
+
+    const result = await giveManagerAward({
+      recipientId: target,
+      amount,
+      reason: reason.trim(),
+    })
+
+    setSendingAward(false)
+
+    if (result.error) {
+      fireToast(result.error)
+      return
+    }
+
+    const recipientName = employees.find((employee) => employee.id === target)?.name
+
+    setBudget(result.remaining)
+    setReason("")
+    sprinkleBurst()
+    fireToast(`Awarded ${amount} sprinkles to ${firstName(recipientName)}`)
+  }
+    /*if (amt <= 0) return;
     if (target === mgr.id) { fireToast("You can't award sprinkles to yourself"); return; }
     if (amt > budget) { fireToast(`Over budget — ${budget} left this month`); return; }
     if (!reason.trim()) { fireToast("Add a reason so the award is auditable"); return; }
@@ -1108,7 +1159,7 @@ function ManagerView({ me, employees, post, fireToast, sprinkleBurst }) {
     post({ who: target, amt, reason: `${mgr.role} award: ${reason}`, kind: "manager", by: mgr.name });
     setBudget((b) => b - amt); setReason(""); sprinkleBurst();
     fireToast(`Awarded ${amt} sprinkles to ${firstName(tn)}`);
-  };
+  };*/
   const pct = Math.round((budget / cap) * 100);
 
   return (
@@ -1136,7 +1187,16 @@ function ManagerView({ me, employees, post, fireToast, sprinkleBurst }) {
           </div>
           <label style={S.fieldLabel}>Reason (recorded on the ledger)</label>
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Stayed late to finish the wholesale batch" style={S.input} />
-          <button onClick={award} style={S.primaryBtn}>Award {amt} sprinkles</button>
+          <button
+            onClick={award}
+            disabled={sendingAward}
+            style={{
+              ...S.primaryBtn,
+              opacity: sendingAward ? 0.55 : 1,
+            }}
+          >
+            {sendingAward ? "Posting…" : "Award sprinkles"}
+          </button>
         </div>
       </div>
 
