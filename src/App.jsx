@@ -760,7 +760,47 @@ export default function App() {
   }
 
   // ---- roster admin ----
-  const addPerson = (p) => { setRoster((prev) => [...prev, p]); if (p.seed) post({ who: p.id, amt: p.seed, reason: "Starting balance (admin)", kind: "admin", by: p._by }); };
+  const addPerson = async ({
+    name,
+    email,
+    role,
+    site,
+    startingSprinkles,
+  }) => {
+    const { data, error } = await supabase.rpc("admin_add_employee", {
+      p_name: name,
+      p_email: email,
+      p_role: role,
+      p_site: site,
+      p_starting_sprinkles: Number(startingSprinkles) || 0,
+    })
+
+    if (error) return { error: error.message }
+
+    const employee = data?.[0]
+
+    if (employee) {
+      setRoster((previous) => [
+        ...previous,
+        {
+          id: employee.employee_id,
+          name: employee.employee_name,
+          email: employee.employee_email,
+          role: employee.employee_role,
+          site: employee.employee_site,
+          hire: employee.employee_hire_date,
+          earns: employee.employee_earns,
+          userId: employee.employee_user_id,
+          inactive: false,
+          worked: 0,
+        },
+      ])
+    }
+
+    return { success: true, employee }
+  }
+  //const addPerson = (p) => { setRoster((prev) => [...prev, p]); if (p.seed) post({ who: p.id, amt: p.seed, reason: "Starting balance (admin)", kind: "admin", by: p._by }); };
+  
   const setInactive = (id, val, actorName) => {
     if (val) {
       // Forfeiture: zero out the balance with an auditable ledger entry. No payout.
@@ -1658,17 +1698,62 @@ function AddPanel({ addPerson, me, fireToast }) {
   const [role, setRole] = useState("Gelato Crew");
   const [site, setSite] = useState("Green Bay");
   const [seed, setSeed] = useState("");
-  const create = () => {
+  const [email, setEmail] = useState("")
+  const [creating, setCreating] = useState(false)
+
+  /*const create = () => {
     if (!name.trim()) { fireToast("Enter a name"); return; }
     const id = nextId("e");
     addPerson({ id, name: name.trim(), role, site, hire: new Date().toLocaleDateString("en-US"), dob: "", worked: 0, balance: 0, earns: role !== "Administrator", seed: parseInt(seed, 10) || 0, _by: me.name });
     setName(""); setSeed("");
     fireToast(`${name.trim()} added as ${role}`);
-  };
+  };*/
+  const create = async () => {
+    if (!name.trim()) {
+      fireToast("Enter a name")
+      return
+    }
+
+    if (!email.trim()) {
+      fireToast("Enter an email address")
+      return
+    }
+
+    setCreating(true)
+
+    const result = await addPerson({
+      name: name.trim(),
+      email: email.trim(),
+      role,
+      site,
+      startingSprinkles: seed,
+    })
+
+    setCreating(false)
+
+    if (result.error) {
+      fireToast(result.error)
+      return
+    }
+
+    setName("")
+    setEmail("")
+    setSeed("")
+    fireToast(`${result.employee.employee_name} added as ${role}`)
+  }
+
   return (
     <div style={S.awardCard}>
       <label style={S.fieldLabel}>Full name</label>
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder="First Last" style={S.input} />
+      <label style={S.fieldLabel}>Employee email</label>
+      <input
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        placeholder="employee@example.com"
+        style={S.input}
+        type="email"
+      />
       <label style={S.fieldLabel}>Role</label>
       <select value={role} onChange={(e) => setRole(e.target.value)} style={S.select}>
         {["Gelato Crew", "Store Manager", "Store Director", "Administrator"].map((r) => <option key={r}>{r}</option>)}
@@ -1679,7 +1764,16 @@ function AddPanel({ addPerson, me, fireToast }) {
       </select>
       <label style={S.fieldLabel}>Starting sprinkles (optional)</label>
       <input value={seed} onChange={(e) => setSeed(e.target.value.replace(/[^0-9]/g, ""))} placeholder="0" style={S.input} inputMode="numeric" />
-      <button onClick={create} style={S.primaryBtn}>Add person</button>
+      <button
+        onClick={create}
+        disabled={creating}
+        style={{
+          ...S.primaryBtn,
+          opacity: creating ? 0.55 : 1,
+        }}
+      >
+        {creating ? "Adding…" : "Add person"}
+      </button>
       <div style={S.econNote}>Partners (Administrator) are created as non-earning. In production this is also where you'd store their QuickBooks Time ID so the hours import auto-matches.</div>
     </div>
   );
