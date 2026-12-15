@@ -1,5 +1,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { supabase } from './lib/supabaseClient'
+import sprinklesLogo from './assets/sprinkles-logo.png'
+import loginBG from './assets/login_bg.png'
+
 
 /* ============================================================
    SARA'S ARTISAN GELATO — "SPRINKLES" (PROTOTYPE v2)
@@ -1065,13 +1068,20 @@ export default function App() {
 /* ---------------- Google authentication ---------------- */
 function GoogleLogin({ onSignIn, error }) {
   return (
-    <div style={S.app}>
+    <div style={S.loginApp}>
       <style>{CSS}</style>
       <div style={S.loginWrap}>
         <div style={S.loginCard}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}><img src="src/assets/sara_logo.svg" /></div>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+            <img
+              src={sprinklesLogo}
+              alt="Sprinkles logo"
+              width={100}
+            />
+          </div>
           <div style={S.loginBrand}>Sprinkles</div>
-          <div style={S.loginSub}>Sara's Artisan Gelato · rewards</div>
+          <div style={S.loginSub}>TEAM REWARDS</div>
+          <div style={S.loginNote}>Earn sprinkles for going above-and-beyond, cheer on your crew and trade sprinkles for treats and time off.</div>
           <button onClick={onSignIn} style={{ ...S.primaryBtn, marginTop: 18, width: "100%" }}>
             Sign in with Google
           </button>
@@ -2003,6 +2013,7 @@ function Footer() {
 const display = `"Segoe UI", system-ui, -apple-system, sans-serif`;
 const S = {
   app: { fontFamily: display, color: C.ink, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
+  loginApp: { fontFamily: display, color: C.ink, backgroundImage: `${loginBG}`, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
   shell: { maxWidth: 1080, margin: "0 auto", padding: "0 20px" },
   header: { background: C.navy, color: C.white, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, borderBottom: `4px solid ${C.lav}`, position: "sticky", top: 0, zIndex: 30 },
   brandRow: { display: "flex", alignItems: "center", gap: 12 },
@@ -2021,7 +2032,7 @@ const S = {
   loginWrap: { minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: C.lilac },
   loginCard: { background: C.white, borderRadius: 22, padding: "34px 30px", width: "100%", maxWidth: 380, boxShadow: "0 24px 60px -28px rgba(0,0,0,0.6)" },
   loginBrand: { fontFamily: `"Brush Script MT","Segoe Script",cursive`, fontSize: 38, color: C.navy, textAlign: "center", lineHeight: 1 },
-  loginSub: { fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: C.lavDeep, textAlign: "center", marginTop: 2, marginBottom: 22 },
+  loginSub: { fontSize: 12, fontWeight: "bold", letterSpacing: 1.5, textTransform: "uppercase", color: C.ink, textAlign: "center", marginTop: 2, marginBottom: 22 },
   loginNote: { fontSize: 12, color: C.sub, marginTop: 16, lineHeight: 1.55 },
   userBox: { display: "flex", alignItems: "center", gap: 10 },
   userName: { fontSize: 13, color: C.lav, fontWeight: 600 },
