@@ -1453,13 +1453,13 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
     <div className="grid-main">
       <div>
         <div style={S.heroCard}>
-          <div style={S.heroLabel}>Discretionary budget left this month</div>
+          <div style={{ ...S.heroLabel, marginTop: 12 }}>Discretionary budget left this month</div>
           <div style={S.heroBalance}><SprinkleIcon big /><span>{budgetLoading
   ? "Loading budget…"
   : `${budget}`}</span><span style={S.ofTotal}>/ {cap}</span></div>
           <div style={S.budgetBar}><div style={{ ...S.budgetFill, width: `${pct}%` }} /></div>
-          <div style={S.heroWorth}>{mgr.role} · {mgr.name}</div>
-          <div style={S.heroWorth}>{ROLE_BUDGET_LABEL[mgr.role]}. Caps keep awards fair and costs predictable; budget resets on the 1st. You can't award to yourself.</div>
+          <div style={S.heroLabel}>{mgr.role} · {mgr.name}</div>
+          <div style={S.heroWorth}>Caps keep awards fair and costs predictable; budget resets on the 1st. You can't award to yourself.</div>
         </div>
 
         <div style={S.sectionLabel}>Award sprinkles</div>
