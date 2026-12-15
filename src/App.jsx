@@ -490,7 +490,6 @@ const C = {
 ];*/
 
 const RULES = [
-  { id: "hour", label: "Per hour worked", amt: 1, note: "Matched from worked-hours payroll export", tag: "AUTO" },
   { id: "pickup", label: "Picked up a shift", amt: 3, note: "For covering a coworker's shift (added when scheduling data is imported)", tag: "AUTO" },
   { id: "birthday", label: "Birthday", amt: 100, note: "Posts on each employee's DOB", tag: "AUTO" },
   { id: "anniversary", label: "Work anniversary", amt: 100, note: "Per year of service, on the hire date", tag: "AUTO" },
@@ -1982,8 +1981,8 @@ function SprinkleIcon({ big }) {
   return (
     <svg width={s} height={s} viewBox="0 0 24 24" style={{ verticalAlign: "middle" }}>
       <g transform="rotate(20 12 12)"><rect x="10.4" y="3" width="3.2" height="9" rx="1.6" fill={C.lav} /></g>
-      <g transform="rotate(-35 12 12)"><rect x="10.4" y="11" width="3.2" height="9" rx="1.6" fill={C.yellow} /></g>
-      <g transform="rotate(70 12 12)"><rect x="10.4" y="8" width="3.2" height="8" rx="1.6" fill={C.navy} /></g>
+      <g transform="rotate(-35 12 12)"><rect x="10.4" y="11" width="3.2" height="9" rx="1.6" fill={C.lilac} /></g>
+      <g transform="rotate(70 12 12)"><rect x="10.4" y="8" width="3.2" height="8" rx="1.6" fill={C.yellow} /></g>
     </svg>
   );
 }
@@ -2027,7 +2026,7 @@ const S = {
   tab: { border: "none", background: "transparent", color: C.navy, padding: "8px 16px", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: display },
   tabActive: { background: C.lav, color: "#ffffff" },
   heroCard: { background: C.navy, color: C.white, borderRadius: 20, padding: "26px 28px", marginTop: 24, boxShadow: "0 16px 40px -22px rgba(49,57,76,0.7)" },
-  heroLabel: { fontSize: 12, letterSpacing: 1.4, textTransform: "uppercase", color: C.lav },
+  heroLabel: { textAlign: "left", fontSize: 14, fontWeight: "bold", letterSpacing: 1.4, textTransform: "uppercase", color: C.lav },
   heroBalance: { fontSize: 56, fontWeight: 800, display: "flex", alignItems: "center", gap: 12, marginTop: 4, lineHeight: 1 },
   ofTotal: { fontSize: 24, color: "#9AA1B5", fontWeight: 600 },
   heroWorth: { color: "#C9CEDC", marginTop: 10, fontSize: 14, maxWidth: 470, lineHeight: 1.5 },
@@ -2040,7 +2039,7 @@ const S = {
   loginNote: { fontSize: 12, color: C.sub, marginTop: 16, lineHeight: 1.55 },
   userBox: { display: "flex", alignItems: "center", gap: 10 },
   userName: { fontSize: 13, color: C.lav, fontWeight: 600 },
-  logoutBtn: { border: `1px solid ${C.lav}`, background: "transparent", color: C.white, padding: "6px 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: display },
+  logoutBtn: { border: `2px solid ${C.navy}`, background: "transparent", color: C.navy, padding: "6px 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: display },
   badge: { background: C.yellow, color: C.navy, fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "1px 7px", marginLeft: 7 },
   tabRow: { display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" },
   subTab: { border: `1px solid ${C.lilacBorder}`, background: C.white, color: C.sub, padding: "8px 16px", borderRadius: 10, fontSize: 13.5, cursor: "pointer", fontFamily: display, fontWeight: 700 },
@@ -2097,8 +2096,8 @@ const S = {
   partnerCard: { background: C.white, border: `1px solid ${C.lilacBorder}`, borderRadius: 16, padding: 22, marginTop: 4 },
   partnerTitle: { fontWeight: 800, color: C.navy, fontSize: 18, marginBottom: 6 },
   partnerBody: { fontSize: 14, color: C.sub, lineHeight: 1.6 },
-  select: { padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.lilacBorder}`, fontSize: 14, fontFamily: display, color: C.navy, background: C.white, width: "100%" },
-  input: { padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.lilacBorder}`, fontSize: 14, fontFamily: display, color: C.navy, width: "100%", boxSizing: "border-box" },
+  select: { padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.navy}`, fontSize: 14, fontFamily: display, color: C.navy, background: C.white, width: "100%" },
+  input: { padding: "10px 12px", background: "#ffffff", borderRadius: 10, border: `1px solid ${C.navy}`, fontSize: 14, fontFamily: display, color: C.navy, width: "100%", boxSizing: "border-box" },
   primaryBtn: { background: C.navy, color: C.white, border: "none", borderRadius: 12, padding: "12px 18px", fontWeight: 800, cursor: "pointer", fontFamily: display, fontSize: 15, marginTop: 6 },
   btnBusy: { opacity: 0.6, cursor: "wait" },
   toast: { position: "fixed", bottom: 28, left: "50%", transform: "translateX(-50%)", background: C.navy, color: C.white, padding: "13px 22px", borderRadius: 999, fontWeight: 700, fontSize: 14, boxShadow: "0 14px 34px -14px rgba(0,0,0,0.5)", zIndex: 60, border: `2px solid ${C.lav}` },
