@@ -2006,12 +2006,16 @@ function Toast({ msg }) { return <div style={S.toast} className="toast-in">{msg}
 function Footer() {
   return (
     <div style={S.footer}>
-      <img
-        src={favicon}
-        alt="Sara's Artisan Gelato Favicon"
-        width={40}
-      />
-      <span><span style={S.brandName}>Made with Love</span> in Green Bay, Wisconsin</span>
+      
+      <span>
+        <span style={S.brandName}>Made with Love</span>
+        <img
+          src={favicon}
+          alt="Sara's Artisan Gelato Favicon"
+          width={36}
+        />
+      </span><br />
+      <span>Handcrafted in Green Bay, Wisconsin</span>
     </div>
   );
 }
