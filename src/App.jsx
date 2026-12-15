@@ -2,6 +2,8 @@ import React, { useEffect, useState, useMemo } from "react";
 import { supabase } from './lib/supabaseClient'
 import sprinklesLogo from './assets/sara_logo.svg'
 import loginBG from './assets/login_bg.png'
+import pointsCardBG from './assets/pointscard_bg.png'
+
 
 
 /* ============================================================
@@ -1226,7 +1228,7 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
         <div style={S.heroCard}>
           <div style={S.heroLabel}>Your balance</div>
           <div style={S.heroBalance}><SprinkleIcon big /><span>{me.balance.toLocaleString()}</span></div>
-          <div style={S.heroWorth}>{EARNS(me) ? `worth about ${money(me.balance)} in rewards` : "Partner — distributes sprinkles, doesn't earn or redeem"} · {me.role} · {me.site}</div>
+          <div style={S.heroWorth}>{EARNS(me) ? `` : "Partner — distributes sprinkles, doesn't earn or redeem"} · {me.role} · {me.site}</div>
           {EARNS(me) && me.balance > 0 && (
             <div style={S.expiryChip}>
               ⏳ Use them before {expiryLabel()} — unredeemed sprinkles expire ({daysUntilExpiry()} days left)
@@ -2025,11 +2027,11 @@ const S = {
   tabs: { display: "flex", gap: 6, background: "rgba(255,255,255,0.08)", padding: 4, borderRadius: 12 },
   tab: { border: "none", background: "transparent", color: C.navy, padding: "8px 16px", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: display },
   tabActive: { background: C.lav, color: "#ffffff" },
-  heroCard: { background: C.navy, color: C.white, borderRadius: 20, padding: "26px 28px", marginTop: 24, boxShadow: "0 16px 40px -22px rgba(49,57,76,0.7)" },
+  heroCard: { backgroundColor: C.navy, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${pointsCardBG})`, color: C.white, borderRadius: 20, padding: "26px 28px", marginTop: 24, boxShadow: "0 16px 40px -22px rgba(49,57,76,0.7)" },
   heroLabel: { textAlign: "left", fontSize: 14, fontWeight: "bold", letterSpacing: 1.4, textTransform: "uppercase", color: C.lav },
   heroBalance: { fontSize: 56, fontWeight: 800, display: "flex", alignItems: "center", gap: 12, marginTop: 4, lineHeight: 1 },
   ofTotal: { fontSize: 24, color: "#9AA1B5", fontWeight: 600 },
-  heroWorth: { color: "#C9CEDC", marginTop: 10, fontSize: 14, maxWidth: 470, lineHeight: 1.5 },
+  heroWorth: { color: "#ffffff", textAlign: "left", marginTop: 10, fontSize: 14, maxWidth: 470, lineHeight: 1.5 },
   expiryChip: { marginTop: 12, background: "rgba(255,216,0,0.16)", color: C.yellow, border: `1px solid rgba(255,216,0,0.4)`, borderRadius: 10, padding: "8px 12px", fontSize: 12.5, fontWeight: 600 },
   adminTitle: { fontSize: 30, fontWeight: 800, marginTop: 2 },
   loginWrap: { minHeight: "100vh", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${loginBG})`, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, backgroundColor: C.lilac},
@@ -2048,7 +2050,7 @@ const S = {
   approveTag: { background: C.yellow, color: C.navy, fontSize: 10, fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase", borderRadius: 5, padding: "2px 6px", marginLeft: 8 },
   fulfillBtn: { background: C.navy, color: C.white, border: "none", borderRadius: 9, padding: "8px 13px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: display, whiteSpace: "nowrap" },
   denyBtn: { background: C.white, color: C.sub, border: `1px solid ${C.lilacBorder}`, borderRadius: 9, padding: "8px 13px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: display, whiteSpace: "nowrap" },
-  sectionLabel: { fontSize: 13, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.navy, margin: "26px 0 12px" },
+  sectionLabel: { fontSize: 14, textAlign: "center", fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.navy, margin: "26px 0 12px" },
   earnGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10 },
   earnChip: { background: C.white, border: `1px solid ${C.lilacBorder}`, borderRadius: 12, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 2 },
   earnAmt: { fontWeight: 800, color: C.lavDeep, fontSize: 18 },
