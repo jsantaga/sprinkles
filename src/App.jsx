@@ -1453,12 +1453,12 @@ function ManagerView({ me, employees, post, giveManagerAward, fireToast, sprinkl
     <div className="grid-main">
       <div>
         <div style={S.heroCard}>
-          <div style={S.heroLabel}>{mgr.role} · {mgr.name}</div>
-          <div style={{ ...S.heroLabel, marginTop: 12 }}>Discretionary budget left this month</div>
+          <div style={S.heroLabel}>Discretionary budget left this month</div>
           <div style={S.heroBalance}><SprinkleIcon big /><span>{budgetLoading
   ? "Loading budget…"
   : `${budget}`}</span><span style={S.ofTotal}>/ {cap}</span></div>
           <div style={S.budgetBar}><div style={{ ...S.budgetFill, width: `${pct}%` }} /></div>
+          <div style={S.heroWorth}>{mgr.role} · {mgr.name}</div>
           <div style={S.heroWorth}>{ROLE_BUDGET_LABEL[mgr.role]}. Caps keep awards fair and costs predictable; budget resets on the 1st. You can't award to yourself.</div>
         </div>
 
@@ -2014,8 +2014,8 @@ function Footer() {
           alt="Sara's Artisan Gelato Favicon"
           width={36}
         />
-      </span><br />
-      <span>Handcrafted in Green Bay, Wisconsin</span>
+      </span>
+      <span style="display: block;">Handcrafted in Green Bay, Wisconsin</span>
     </div>
   );
 }
@@ -2056,7 +2056,7 @@ const S = {
   approveTag: { background: C.yellow, color: C.navy, fontSize: 10, fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase", borderRadius: 5, padding: "2px 6px", marginLeft: 8 },
   fulfillBtn: { background: C.navy, color: C.white, border: "none", borderRadius: 9, padding: "8px 13px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: display, whiteSpace: "nowrap" },
   denyBtn: { background: C.white, color: C.sub, border: `1px solid ${C.lilacBorder}`, borderRadius: 9, padding: "8px 13px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: display, whiteSpace: "nowrap" },
-  sectionLabel: { fontSize: 14, textAlign: "center", fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.navy, margin: "26px 0 12px" },
+  sectionLabel: { fontSize: 14, textAlign: "left", fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.navy, margin: "26px 0 12px" },
   earnGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10 },
   earnChip: { background: C.white, border: `1px solid ${C.lilacBorder}`, borderRadius: 12, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 2 },
   earnAmt: { fontWeight: 800, color: C.lavDeep, fontSize: 18 },
