@@ -3,6 +3,7 @@ import { supabase } from './lib/supabaseClient'
 import sprinklesLogo from './assets/sara_logo.svg'
 import loginBG from './assets/login_bg.png'
 import pointsCardBG from './assets/pointscard_bg.png'
+import favicon from './assets/favicon.png'
 
 
 
@@ -2005,11 +2006,12 @@ function Toast({ msg }) { return <div style={S.toast} className="toast-in">{msg}
 function Footer() {
   return (
     <div style={S.footer}>
-      <svg width="22" height="26" viewBox="0 0 100 120" aria-hidden>
-        <path d="M20 6 L78 6 C84 26 80 44 84 64 C70 78 64 96 50 112 C40 98 30 92 22 78 C14 60 18 40 14 22 Z" fill={C.navy} />
-        <path d="M62 70c-2.2-4-8-3.6-8 1.2 0 3.4 4.6 6.2 8 8.8 3.4-2.6 8-5.4 8-8.8 0-4.8-5.8-5.2-8-1.2z" fill={C.lav} />
-      </svg>
-      <span>Handcrafted in Green Bay, Wisconsin · prototype</span>
+      <img
+        src={favicon}
+        alt="Sara's Artisan Gelato Favicon"
+        width={40}
+      />
+      <span><span style={S.brandName}>Made with Love</span> in Green Bay, Wisconsin</span>
     </div>
   );
 }
@@ -2044,7 +2046,7 @@ const S = {
   logoutBtn: { border: `2px solid ${C.lav}`, background: "transparent", color: C.lav, padding: "6px 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: display },
   badge: { background: C.yellow, color: C.navy, fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "1px 7px", marginLeft: 7 },
   tabRow: { display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" },
-  subTab: { border: `1px solid ${C.lilacBorder}`, background: C.white, color: C.sub, padding: "8px 16px", borderTopRightRadius: 10, borderTopRightRadius: 10, fontSize: 13.5, cursor: "pointer", fontFamily: display, fontWeight: 700 },
+  subTab: { border: `1px solid ${C.lilacBorder}`, background: C.white, color: C.sub, padding: "8px 16px", borderTopLeftRadius: 10, borderTopRightRadius: 10, fontSize: 13.5, cursor: "pointer", fontFamily: display, fontWeight: 700 },
   subTabActive: { background: C.navy, color: C.white, borderColor: C.navy },
   queueRow: { display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderBottom: `1px solid ${C.lilac}` },
   approveTag: { background: C.yellow, color: C.navy, fontSize: 10, fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase", borderRadius: 5, padding: "2px 6px", marginLeft: 8 },
