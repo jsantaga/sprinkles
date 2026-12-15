@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { supabase } from './lib/supabaseClient'
-import sprinklesLogo from './assets/sprinkles-logo.png'
+import sprinklesLogo from './assets/sara_logo.svg'
 import loginBG from './assets/login_bg.png'
 
 
