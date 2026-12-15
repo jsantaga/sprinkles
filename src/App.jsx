@@ -1068,7 +1068,7 @@ export default function App() {
 /* ---------------- Google authentication ---------------- */
 function GoogleLogin({ onSignIn, error }) {
   return (
-    <div style="background-image: font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: rgb(49, 57, 76); background: rgb(255, 255, 255); min-height: 100vh; padding-bottom: 40px;linear-gradient(rgba(49, 57, 76, 0.65), rgba(49, 57, 76, 0.65)), url('${loginBackground}'');background-size: cover;background-position: center;background-repeat: no-repeat;">
+    <div style="background-image: font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: rgb(49, 57, 76); background: rgb(255, 255, 255); min-height: 100vh; padding-bottom: 40px;linear-gradient(rgba(49, 57, 76, 0.65), rgba(49, 57, 76, 0.65)), url('${loginBackground}');background-size: cover;background-position: center;background-repeat: no-repeat;">
       <style>{CSS}</style>
       <div style={S.loginWrap}>
         <div style={S.loginCard}>
