@@ -2015,7 +2015,7 @@ function Footer() {
           width={36}
         />
       </span>
-      <span style="display: block;">Handcrafted in Green Bay, Wisconsin</span>
+      <p>Handcrafted in Green Bay, Wisconsin</p>
     </div>
   );
 }
