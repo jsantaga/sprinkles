@@ -1133,10 +1133,14 @@ function Header({ view, setView, me, manages, admins, onLogout, pendingCount }) 
   return (
     <header style={S.header}>
       <div style={S.brandRow}>
-        <Logo />
+        <img
+          src={sprinklesLogo}
+          alt="Sara's Artisan Gelato logo"
+          width={80}
+        />
         <div>
           <div style={S.brandName}>Sprinkles</div>
-          <div style={S.brandSub}>Sara's Artisan Gelato · rewards</div>
+          <div style={S.brandSub}>Team Rewards</div>
         </div>
       </div>
       <nav style={S.tabs}>
@@ -2012,16 +2016,16 @@ function Footer() {
 /* ---------------- styles ---------------- */
 const display = `"Segoe UI", system-ui, -apple-system, sans-serif`;
 const S = {
-  app: { fontFamily: display, color: C.ink, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
+  app: { fontFamily: display, color: C.ink, background: C.lilac, minHeight: "100vh", paddingBottom: 40 },
   loginApp: { fontFamily: display, color: C.ink, minHeight: "100vh", paddingBottom: 40 },
   shell: { maxWidth: 1080, margin: "0 auto", padding: "0 20px" },
-  header: { background: C.navy, color: C.white, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, borderBottom: `4px solid ${C.lav}`, position: "sticky", top: 0, zIndex: 30 },
+  header: { backgroundColor: '#ffffff', color: C.ink, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, borderBottom: `4px solid ${C.lav}`, position: "sticky", top: 0, zIndex: 30 },
   brandRow: { display: "flex", alignItems: "center", gap: 12 },
-  brandName: { fontFamily: `"Brush Script MT","Segoe Script",cursive`, fontSize: 30, lineHeight: 1, color: C.white },
-  brandSub: { fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: C.lav, marginTop: 2 },
+  brandName: { fontFamily: `"Brush Script MT","Segoe Script",cursive`, fontSize: 30, lineHeight: 1, color: C.navy },
+  brandSub: { fontSize: 11, letterSpacing: 1.5, fontWeight: "bold", textTransform: "uppercase", color: C.navy, marginTop: 2 },
   tabs: { display: "flex", gap: 6, background: "rgba(255,255,255,0.08)", padding: 4, borderRadius: 12 },
-  tab: { border: "none", background: "transparent", color: "#C9CEDC", padding: "8px 16px", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: display },
-  tabActive: { background: C.lav, color: C.navy },
+  tab: { border: "none", background: "transparent", color: C.navy, padding: "8px 16px", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: display },
+  tabActive: { background: C.lav, color: "#ffffff" },
   heroCard: { background: C.navy, color: C.white, borderRadius: 20, padding: "26px 28px", marginTop: 24, boxShadow: "0 16px 40px -22px rgba(49,57,76,0.7)" },
   heroLabel: { fontSize: 12, letterSpacing: 1.4, textTransform: "uppercase", color: C.lav },
   heroBalance: { fontSize: 56, fontWeight: 800, display: "flex", alignItems: "center", gap: 12, marginTop: 4, lineHeight: 1 },
@@ -2029,7 +2033,7 @@ const S = {
   heroWorth: { color: "#C9CEDC", marginTop: 10, fontSize: 14, maxWidth: 470, lineHeight: 1.5 },
   expiryChip: { marginTop: 12, background: "rgba(255,216,0,0.16)", color: C.yellow, border: `1px solid rgba(255,216,0,0.4)`, borderRadius: 10, padding: "8px 12px", fontSize: 12.5, fontWeight: 600 },
   adminTitle: { fontSize: 30, fontWeight: 800, marginTop: 2 },
-  loginWrap: { minHeight: "100vh", backgroundSize: "100% auto", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${loginBG})`, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, backgroundColor: C.lilac},
+  loginWrap: { minHeight: "100vh", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${loginBG})`, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, backgroundColor: C.lilac},
   loginCard: { background: C.white, borderRadius: 22, padding: "34px 30px", width: "100%", maxWidth: 380, boxShadow: "0 24px 60px -28px rgba(0,0,0,0.6)" },
   loginBrand: { fontFamily: `"Brush Script MT","Segoe Script",cursive`, fontSize: 38, color: C.navy, textAlign: "center", lineHeight: 1 },
   loginSub: { fontSize: 12, fontWeight: "bold", letterSpacing: 1.5, textTransform: "uppercase", color: C.ink, textAlign: "center", marginTop: 2, marginBottom: 22 },
