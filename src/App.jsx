@@ -1228,7 +1228,7 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
         <div style={S.heroCard}>
           <div style={S.heroLabel}>Your balance</div>
           <div style={S.heroBalance}><SprinkleIcon big /><span>{me.balance.toLocaleString()}</span></div>
-          <div style={S.heroWorth}>{EARNS(me) ? `` : "Partner — distributes sprinkles, doesn't earn or redeem"} · {me.role} · {me.site}</div>
+          <div style={S.heroWorth}>{EARNS(me) ? `` : "(Admin/Store Director — distributes sprinkles, doesn't earn or redeem)"} {me.role} · Location: {me.site}</div>
           {EARNS(me) && me.balance > 0 && (
             <div style={S.expiryChip}>
               ⏳ Use them before {expiryLabel()} — unredeemed sprinkles expire ({daysUntilExpiry()} days left)
@@ -1560,7 +1560,7 @@ function QueueView({ me, redemptions, redemptionsLoading, fulfillRedemption, den
           <button onClick={() => setTab("history")} style={{ ...S.subTab, ...(tab === "history" ? S.subTabActive : {}) }}>History ({history.length})</button>
         </div>
 
-        <div style={S.feedCard}>
+        <div style={S.tabFeedCard}>
           {list.length === 0 && <div style={S.feedEmpty}>{tab === "pending" ? "Nothing waiting. New redemptions appear here." : "No handled requests yet."}</div>}
           {list.map((r) => (
             <div key={r.id} style={S.queueRow}>
@@ -2027,13 +2027,13 @@ const S = {
   tabs: { display: "flex", gap: 6, background: "rgba(255,255,255,0.08)", padding: 4, borderRadius: 12 },
   tab: { border: "none", background: "transparent", color: C.navy, padding: "8px 16px", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: display },
   tabActive: { background: C.lav, color: "#ffffff" },
-  heroCard: { backgroundColor: C.navy, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${pointsCardBG})`, color: C.white, borderRadius: 20, padding: "26px 28px", marginTop: 24, boxShadow: "0 16px 40px -22px rgba(49,57,76,0.7)" },
+  heroCard: { backgroundColor: C.navy, backgroundSize: "auto 100%", backgroundPosition: "right center", backgroundRepeat: "no-repeat", backgroundImage: `url(${pointsCardBG})`, color: C.white, borderRadius: 20, padding: "26px 28px", marginTop: 24, boxShadow: "0 16px 40px -22px rgba(49,57,76,0.7)" },
   heroLabel: { textAlign: "left", fontSize: 14, fontWeight: "bold", letterSpacing: 1.4, textTransform: "uppercase", color: C.lav },
   heroBalance: { fontSize: 56, fontWeight: 800, display: "flex", alignItems: "center", gap: 12, marginTop: 4, lineHeight: 1 },
   ofTotal: { fontSize: 24, color: "#9AA1B5", fontWeight: 600 },
-  heroWorth: { color: "#ffffff", textAlign: "left", marginTop: 10, fontSize: 14, maxWidth: 470, lineHeight: 1.5 },
+  heroWorth: { color: "#ffffff", textAlign: "left", marginTop: 10, fontSize: 14, lineHeight: 1.5 },
   expiryChip: { marginTop: 12, background: "rgba(255,216,0,0.16)", color: C.yellow, border: `1px solid rgba(255,216,0,0.4)`, borderRadius: 10, padding: "8px 12px", fontSize: 12.5, fontWeight: 600 },
-  adminTitle: { fontSize: 30, fontWeight: 800, marginTop: 2 },
+  adminTitle: { fontSize: 30, fontWeight: 800, marginTop: 2, textAlign: "left" },
   loginWrap: { minHeight: "100vh", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${loginBG})`, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, backgroundColor: C.lilac},
   loginCard: { background: C.white, borderRadius: 22, padding: "34px 30px", width: "100%", maxWidth: 380, boxShadow: "0 24px 60px -28px rgba(0,0,0,0.6)" },
   loginBrand: { fontFamily: `"Brush Script MT","Segoe Script",cursive`, fontSize: 38, color: C.navy, textAlign: "center", lineHeight: 1 },
@@ -2041,10 +2041,10 @@ const S = {
   loginNote: { fontSize: 12, color: C.sub, marginTop: 16, lineHeight: 1.55 },
   userBox: { display: "flex", alignItems: "center", gap: 10 },
   userName: { fontSize: 13, color: C.lav, fontWeight: 600 },
-  logoutBtn: { border: `2px solid ${C.navy}`, background: "transparent", color: C.navy, padding: "6px 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: display },
+  logoutBtn: { border: `2px solid ${C.lav}`, background: "transparent", color: C.lav, padding: "6px 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: display },
   badge: { background: C.yellow, color: C.navy, fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "1px 7px", marginLeft: 7 },
-  tabRow: { display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" },
-  subTab: { border: `1px solid ${C.lilacBorder}`, background: C.white, color: C.sub, padding: "8px 16px", borderRadius: 10, fontSize: 13.5, cursor: "pointer", fontFamily: display, fontWeight: 700 },
+  tabRow: { display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" },
+  subTab: { border: `1px solid ${C.lilacBorder}`, background: C.white, color: C.sub, padding: "8px 16px", borderTopRightRadius: 10, borderTopRightRadius: 10, fontSize: 13.5, cursor: "pointer", fontFamily: display, fontWeight: 700 },
   subTabActive: { background: C.navy, color: C.white, borderColor: C.navy },
   queueRow: { display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderBottom: `1px solid ${C.lilac}` },
   approveTag: { background: C.yellow, color: C.navy, fontSize: 10, fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase", borderRadius: 5, padding: "2px 6px", marginLeft: 8 },
@@ -2069,6 +2069,7 @@ const S = {
   peerCard: { background: C.white, border: `1px solid ${C.lilacBorder}`, borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 10 },
   peerMeta: { fontSize: 13, color: C.sub },
   feedCard: { background: C.white, border: `1px solid ${C.lilacBorder}`, borderRadius: 16, padding: 8, display: "flex", flexDirection: "column", maxHeight: 520, overflowY: "auto" },
+  tabFeedCard: { background: C.white, border: `1px solid ${C.lilacBorder}`, borderBottomRightRadius: 16, borderBottomLeftRadius: 16, padding: 8, display: "flex", flexDirection: "column", maxHeight: 520, overflowY: "auto" },
   feedEmpty: { color: C.sub, fontSize: 13, padding: 16, textAlign: "center" },
   feedRow: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderBottom: `1px solid ${C.lilac}` },
   feedText: { fontSize: 13, color: C.navy, lineHeight: 1.35 },
