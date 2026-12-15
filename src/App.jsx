@@ -1068,7 +1068,7 @@ export default function App() {
 /* ---------------- Google authentication ---------------- */
 function GoogleLogin({ onSignIn, error }) {
   return (
-    <div style="background-image: font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: rgb(49, 57, 76); background: rgb(255, 255, 255); min-height: 100vh; padding-bottom: 40px;linear-gradient(rgba(49, 57, 76, 0.65), rgba(49, 57, 76, 0.65)), url('${loginBackground}');background-size: cover;background-position: center;background-repeat: no-repeat;">
+    <div style={S.loginApp}>
       <style>{CSS}</style>
       <div style={S.loginWrap}>
         <div style={S.loginCard}>
@@ -2013,7 +2013,7 @@ function Footer() {
 const display = `"Segoe UI", system-ui, -apple-system, sans-serif`;
 const S = {
   app: { fontFamily: display, color: C.ink, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
-  loginApp: { fontFamily: display, color: C.ink, backgroundImage: 'url("${loginBackground}")', background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
+  loginApp: { fontFamily: display, color: C.ink, backgroundImage: `url(${loginBackground})`, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
   shell: { maxWidth: 1080, margin: "0 auto", padding: "0 20px" },
   header: { background: C.navy, color: C.white, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, borderBottom: `4px solid ${C.lav}`, position: "sticky", top: 0, zIndex: 30 },
   brandRow: { display: "flex", alignItems: "center", gap: 12 },
