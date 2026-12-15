@@ -2013,7 +2013,7 @@ function Footer() {
 const display = `"Segoe UI", system-ui, -apple-system, sans-serif`;
 const S = {
   app: { fontFamily: display, color: C.ink, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
-  loginApp: { fontFamily: display, color: C.ink, backgroundSize: "auto 100%", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${loginBG})`, minHeight: "100vh", paddingBottom: 40 },
+  loginApp: { fontFamily: display, color: C.ink, minHeight: "100vh", paddingBottom: 40 },
   shell: { maxWidth: 1080, margin: "0 auto", padding: "0 20px" },
   header: { background: C.navy, color: C.white, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, borderBottom: `4px solid ${C.lav}`, position: "sticky", top: 0, zIndex: 30 },
   brandRow: { display: "flex", alignItems: "center", gap: 12 },
@@ -2029,7 +2029,7 @@ const S = {
   heroWorth: { color: "#C9CEDC", marginTop: 10, fontSize: 14, maxWidth: 470, lineHeight: 1.5 },
   expiryChip: { marginTop: 12, background: "rgba(255,216,0,0.16)", color: C.yellow, border: `1px solid rgba(255,216,0,0.4)`, borderRadius: 10, padding: "8px 12px", fontSize: 12.5, fontWeight: 600 },
   adminTitle: { fontSize: 30, fontWeight: 800, marginTop: 2 },
-  loginWrap: { minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: C.lilac },
+  loginWrap: { minHeight: "100vh", backgroundSize: "100% auto", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundImage: `url(${loginBG})`, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: C.lilac },
   loginCard: { background: C.white, borderRadius: 22, padding: "34px 30px", width: "100%", maxWidth: 380, boxShadow: "0 24px 60px -28px rgba(0,0,0,0.6)" },
   loginBrand: { fontFamily: `"Brush Script MT","Segoe Script",cursive`, fontSize: 38, color: C.navy, textAlign: "center", lineHeight: 1 },
   loginSub: { fontSize: 12, fontWeight: "bold", letterSpacing: 1.5, textTransform: "uppercase", color: C.ink, textAlign: "center", marginTop: 2, marginBottom: 22 },
