@@ -1076,7 +1076,7 @@ function GoogleLogin({ onSignIn, error }) {
             <img
               src={sprinklesLogo}
               alt="Sprinkles logo"
-              width={100}
+              width={140}
             />
           </div>
           <div style={S.loginBrand}>Sprinkles</div>
@@ -2013,7 +2013,7 @@ function Footer() {
 const display = `"Segoe UI", system-ui, -apple-system, sans-serif`;
 const S = {
   app: { fontFamily: display, color: C.ink, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
-  loginApp: { fontFamily: display, color: C.ink, backgroundImage: `${loginBG}`, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
+  loginApp: { fontFamily: display, color: C.ink, backgroundImage: `url(${loginBG})`, background: '#ffffff', minHeight: "100vh", paddingBottom: 40 },
   shell: { maxWidth: 1080, margin: "0 auto", padding: "0 20px" },
   header: { background: C.navy, color: C.white, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14, borderBottom: `4px solid ${C.lav}`, position: "sticky", top: 0, zIndex: 30 },
   brandRow: { display: "flex", alignItems: "center", gap: 12 },
