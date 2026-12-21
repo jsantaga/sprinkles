@@ -664,7 +664,7 @@ export default function App() {
       ...previous,
     ])
 
-    return { success: true }
+    return { data }
   }
 
   // ---- query the list of pending redemptions for managers + admins ----
@@ -1181,10 +1181,22 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
   const [peerLeft, setPeerLeft] = useState(ROLE_BUDGET[me.role] ?? 50);
 
   const redeem = async (p) => {
+    // Alert user if they are a 'store admin' or 'admin'
     if (!EARNS(me)) { fireToast("Partners distribute sprinkles but don't redeem them"); return; }
+
+    // Alert the user if they do not have the sprinkles available to redeem
     if (me.balance < p.cost) { fireToast(`${p.cost - me.balance} more sprinkles needed`); return; }
+
     //requestRedemption(me, p); // goes to the queue; sprinkles deducted on fulfillment, not now
+    // Submit the redemption request
     const result = await requestRedemption(p);
+
+    if (result?.error) {
+      fireToast(`Could not submit redemption: ${result.error}`);
+      return;
+    }
+
+    fireToast(`✅ Redemption request submitted for ${prize.name}`);
   };
   const [sendingRecognition, setSendingRecognition] = useState(false)
 
@@ -1695,7 +1707,7 @@ function AdjustPanel({ active, postManualAdjustment, me, fireToast }) {
     fireToast(`${n > 0 ? "+" : ""}${n} to ${firstName(name)} — logged`);
   };
   return (
-    <div style={S.awardCard}>
+    <div style={S.tabFeedCard}>
       <label style={S.fieldLabel}>Employee</label>
       <select value={target} onChange={(e) => setTarget(e.target.value)} style={S.select}>
         {active.map((e) => <option key={e.id} value={e.id}>{e.name} — {e.role} · {e.balance} spr</option>)}
@@ -2085,7 +2097,7 @@ const S = {
   balRole: { fontSize: 12, color: C.sub },
   balAmt: { fontWeight: 800, color: C.lavDeep, display: "flex", alignItems: "center", gap: 5 },
   awardCard: { background: C.white, border: `1px solid ${C.lilacBorder}`, borderRadius: 16, padding: 18, display: "flex", flexDirection: "column", gap: 8 },
-  fieldLabel: { fontSize: 12, fontWeight: 700, color: C.navy, marginTop: 6, textTransform: "uppercase", letterSpacing: 0.6 },
+  fieldLabel: { fontSize: 12, fontWeight: 700, color: C.navy, marginTop: 6, textAlign: "left", textTransform: "uppercase", letterSpacing: 0.6 },
   amtRow: { display: "flex", gap: 8 },
   amtBtn: { flex: 1, border: `1px solid ${C.lilacBorder}`, background: C.white, padding: "10px 0", borderRadius: 10, fontWeight: 800, cursor: "pointer", color: C.sub, fontFamily: display, fontSize: 15 },
   amtBtnActive: { background: C.lav, color: C.navy, borderColor: C.lav },
