@@ -649,6 +649,9 @@ export default function App() {
       return { error: error.message }
     }
 
+    const needsApproval = prize.needs_approval === true;
+    const status = needsApproval ? "pending" : "fulfilled";
+
     setRedemptions((previous) => [
       {
         id: redemptionId,
@@ -656,8 +659,8 @@ export default function App() {
         whoName: me.name,
         prize: prize.name,
         cost: prize.cost,
-        needsApproval: !!prize.approve,
-        status: prize.needs_approval == true ? 'pending' : 'fulfilled',
+        needsApproval: needsApproval,
+        status: status,
         ts: Date.now(),
         handledBy: null,
       },
