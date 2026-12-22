@@ -657,14 +657,14 @@ export default function App() {
         prize: prize.name,
         cost: prize.cost,
         needsApproval: !!prize.approve,
-        status: "pending",
+        status: prize.needs_approval == true ? 'pending' : 'fulfilled',
         ts: Date.now(),
         handledBy: null,
       },
       ...previous,
     ])
 
-    return { data }
+    return { redemptionId  }
   }
 
   // ---- query the list of pending redemptions for managers + admins ----
@@ -1196,7 +1196,7 @@ function EmployeeView({ me, employees, prizes, prizesLoading, post, giveRecognit
       return;
     }
 
-    fireToast(`✅ Redemption request submitted for ${prize.name}`);
+    fireToast(`✅ Redemption request submitted for ${p.name}`);
   };
   const [sendingRecognition, setSendingRecognition] = useState(false)
 
