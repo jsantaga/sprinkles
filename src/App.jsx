@@ -662,7 +662,23 @@ export default function App() {
         handledBy: null,
       },
       ...previous,
-    ])
+    ]);
+
+    // Auto-fulfilled rewards create a negative ledger row in Supabase.
+    // Reload it so the displayed balance and activity update immediately.
+    if (!needsApproval) {
+      const { data: freshLedger, error: ledgerError } = await supabase
+        .from("ledger")
+        .select("id, employee_id, amount, reason, kind, created_by, created_at")
+        .eq("employee_id", me.id)
+        .order("created_at", { ascending: false });
+
+      if (ledgerError) {
+        console.error("Could not refresh ledger after redemption:", ledgerError.message);
+      } else {
+        setLedger(freshLedger ?? []);
+      }
+    }
 
     return { redemptionId  }
   }
