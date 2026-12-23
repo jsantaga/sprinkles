@@ -498,6 +498,9 @@ const RULES = [
   { id: "anniversary", label: "Work anniversary", amt: 100, note: "Per year of service, on the hire date", tag: "AUTO" },
 ];
 
+// Add 'development' variable
+const isDevelopment = import.meta.env.VITE_APP_ENV === "development";
+
 const SPRINKLE_VALUE = 0.07;
 
 // Annual "use it or lose it": all unredeemed balances reset on this date each year.
@@ -1177,6 +1180,17 @@ function Header({ view, setView, me, manages, admins, onLogout, pendingCount }) 
         <button onClick={onLogout} style={S.logoutBtn}>Sign out</button>
       </div>
     </header>
+    {isDevelopment && (
+      <div style={{
+        background: "#fff3cd",
+        color: "#664d03",
+        padding: "8px 14px",
+        textAlign: "center",
+        fontWeight: 700,
+      }}>
+        Development environment — test changes carefully
+      </div>
+    )}
   );
 }
 
