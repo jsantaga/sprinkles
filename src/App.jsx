@@ -499,7 +499,7 @@ const RULES = [
 ];
 
 // Add 'development' variable
-const isDevelopment = import.meta.env.VITE_APP_ENV === "development";
+const isDevelopment = import.meta.env.VITE_APP_ENV === "development" ? true : false;
 
 const SPRINKLE_VALUE = 0.07;
 
@@ -1075,7 +1075,7 @@ export default function App() {
   return (
     <div style={S.app}>
       <style>{CSS}</style>
-      
+
       {isDevelopment && (
         <div style={{
           background: "#fff3cd",
