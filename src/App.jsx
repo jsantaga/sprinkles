@@ -1075,7 +1075,7 @@ export default function App() {
   return (
     <div style={S.app}>
       <style>{CSS}</style>
-
+      {isDevelopment}
       {isDevelopment && (
         <div style={{
           background: "#fff3cd",
