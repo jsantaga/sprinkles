@@ -1075,6 +1075,19 @@ export default function App() {
   return (
     <div style={S.app}>
       <style>{CSS}</style>
+      
+      {isDevelopment && (
+        <div style={{
+          background: "#fff3cd",
+          color: "#664d03",
+          padding: "8px 14px",
+          textAlign: "center",
+          fontWeight: 700,
+        }}>
+          Development environment — test changes carefully
+        </div>
+      )}
+
       <Header {...{ view: safeView, setView, me, manages, admins, onLogout: logout, pendingCount }} />
       <div style={S.shell}>
         {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, giveRecognition, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
@@ -1180,17 +1193,6 @@ function Header({ view, setView, me, manages, admins, onLogout, pendingCount }) 
         <button onClick={onLogout} style={S.logoutBtn}>Sign out</button>
       </div>
     </header>
-    {isDevelopment && (
-      <div style={{
-        background: "#fff3cd",
-        color: "#664d03",
-        padding: "8px 14px",
-        textAlign: "center",
-        fontWeight: 700,
-      }}>
-        Development environment — test changes carefully
-      </div>
-    )}
   );
 }
 
