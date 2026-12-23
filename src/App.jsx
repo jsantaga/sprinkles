@@ -1084,7 +1084,7 @@ export default function App() {
           textAlign: "center",
           fontWeight: 700,
         }}>
-          Development environment — test changes carefully
+          Development environment — test changes carefully {isDevelopment}
         </div>
       )}
 
