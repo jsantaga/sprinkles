@@ -498,6 +498,9 @@ const RULES = [
   { id: "anniversary", label: "Work anniversary", amt: 100, note: "Per year of service, on the hire date", tag: "AUTO" },
 ];
 
+// Add 'development' variable
+const isDevelopment = import.meta.env.VITE_APP_ENV === "development" ? true : false;
+
 const SPRINKLE_VALUE = 0.07;
 
 // Annual "use it or lose it": all unredeemed balances reset on this date each year.
@@ -1072,6 +1075,18 @@ export default function App() {
   return (
     <div style={S.app}>
       <style>{CSS}</style>
+      {isDevelopment && (
+        <div style={{
+          background: "#fff3cd",
+          color: "#664d03",
+          padding: "8px 14px",
+          textAlign: "center",
+          fontWeight: 700,
+        }}>
+          Development environment — test changes carefully {isDevelopment}
+        </div>
+      )}
+
       <Header {...{ view: safeView, setView, me, manages, admins, onLogout: logout, pendingCount }} />
       <div style={S.shell}>
         {safeView === "employee" && <EmployeeView {...{ me, employees, prizes, prizesLoading, post, giveRecognition, myFeed, requestRedemption, fireToast, sprinkleBurst }} />}
